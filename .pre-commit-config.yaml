@@ -1,0 +1,25 @@
+# pre-commit install   (make setup does it)   |   pre-commit run --all-files
+# ruff settings come from pyproject.toml.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+        # raw experiment outputs in 2_results/ stay exactly as the scripts wrote them
+        exclude: ^(2_results/|(3_report|4_slides)/.*\.(pdf|aux|log|toc|out|bbl|blg|fls|fdb_latexmk|synctex\.gz)$)
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+        exclude: ^(2_results|3_report|4_slides)/
+      - id: check-yaml
+        # Kubernetes / Helm files contain several YAML documents
+        args: [--allow-multiple-documents]
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: [--maxkb=2048]

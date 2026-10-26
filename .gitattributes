@@ -1,0 +1,9 @@
+# Store text with LF. Shell scripts and the Makefile stay LF in every checkout:
+# they run in Git Bash, WSL and Linux containers, where CRLF breaks them.
+* text=auto
+*.sh text eol=lf
+Makefile text eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary

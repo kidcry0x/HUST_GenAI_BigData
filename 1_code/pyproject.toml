@@ -1,0 +1,96 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wikipulse"
+version = "0.1.0"
+description = "Self-Healing MLOps for Real-Time Wikipedia Vandalism Detection"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+dependencies = [
+  # configuration & schemas
+  "pydantic>=2.7",
+  "pydantic-settings>=2.3",
+  # I/O
+  "httpx>=0.27",
+  "confluent-kafka>=2.5",
+  "redis>=5.0",
+  "psycopg[binary]>=3.2",
+  "pyarrow>=16",
+  # data & ML
+  "numpy>=1.26",
+  "pandas>=2.2,<3",  # evidently 0.7.x imports pandas internals removed in pandas 3
+  "scikit-learn>=1.5",
+  "lightgbm>=4.3",
+  "pandera>=0.20",
+  "evidently>=0.7",
+  # MLOps frameworks
+  "mlflow>=3.0",
+  "prefect>=3.0",
+  # serving & observability
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "prometheus-client>=0.20",
+  "opentelemetry-api>=1.25",
+  "opentelemetry-sdk>=1.25",
+  "opentelemetry-exporter-otlp-proto-http>=1.25",
+  # Pulse Digest prompt files
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "pytest-cov>=5",
+  "hypothesis>=6.100",
+  "testcontainers[kafka,postgres,redis]>=4.6",
+  "ruff>=0.6",
+  "mypy>=1.10",
+  "pre-commit>=3.7",
+  "locust>=2.29",
+  "dvc[s3]>=3.50",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+wikipulse = ["digest/prompts/*.yaml"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "pipelines", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "N"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = true
+files = ["src/wikipulse"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# repo root on sys.path, so tests can import the `pipelines` package when pytest runs as a
+# plain `pytest` command (CI); `python -m pytest` adds the working directory by itself
+pythonpath = ["."]
+markers = [
+  "integration: needs Docker (Testcontainers)",
+  "e2e: needs the full Docker Compose stack",
+  "slow: long-running tests",
+  "llm: needs Ollama with the writer and judge models (Pulse Digest eval gate)",
+]
+addopts = "-m 'not integration and not e2e and not slow and not llm'"
+
+[tool.coverage.run]
+source = ["src/wikipulse"]
+omit = ["src/wikipulse/services/*_main.py"]
+
+[tool.coverage.report]
+fail_under = 70
+show_missing = true

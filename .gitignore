@@ -1,0 +1,69 @@
+# Local Python environment and caches (kept inside the project folder on purpose)
+.conda/
+.cache/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.hypothesis/
+
+# Data and model artifacts (versioned with DVC, not git)
+data/raw/
+data/interim/
+data/processed/
+/code/models/
+mlruns/
+mlartifacts/
+
+# Secrets
+.env
+*.pem
+*.key
+
+# Original templates provided by the course (kept locally in 3_report/template/ and 4_slides/template/)
+3_report/template/
+4_slides/template/
+
+# Experiment results: summaries are versioned, raw datasets and large dumps stay local
+2_results/data/
+2_results/**/*.parquet
+2_results/experiments/keda_edits.jsonl
+
+# LaTeX build outputs
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.xdv
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local Docker Compose overrides (copy from docker-compose.override.example.yml)
+docker-compose.override.yml
+
+# Playwright MCP snapshots
+.playwright-mcp/
+
+# portable Kubernetes tools (kind, kubectl, helm, kubeconform), see .tools/env.sh
+.tools/

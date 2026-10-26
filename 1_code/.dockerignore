@@ -1,0 +1,42 @@
+# Keep the build context small: only pyproject.toml, README.md, src/ and pipelines/ are needed.
+.git
+.github
+.conda
+.cache
+.venv
+**/__pycache__
+**/*.py[cod]
+*.egg-info
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.hypothesis
+.coverage
+coverage.xml
+htmlcov
+mlruns
+mlartifacts
+models
+data/raw
+data/interim
+data/processed
+.env
+*.pem
+*.key
+
+# LaTeX report / slides and the original course templates
+report
+slides
+HUST_THEME_BEAMER___LATEX_BY_FRC
+HUST_THEME_BEAMER___LATEX_BY_FRC.zip
+SOICT_DATN_Application_VIE_Template
+SOICT_DATN_Application_VIE_Template.zip
+*.pdf
+
+# Not needed inside the application image
+tests
+docs
+deploy
+scripts
+docker-compose*.yml
+Makefile
