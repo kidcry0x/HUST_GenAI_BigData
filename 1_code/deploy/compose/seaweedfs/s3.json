@@ -1,0 +1,20 @@
+{
+  "identities": [
+    {
+      "name": "wikipulse",
+      "credentials": [
+        {
+          "accessKey": "wikipulse",
+          "secretKey": "wikipulse-secret"
+        }
+      ],
+      "actions": [
+        "Admin",
+        "Read",
+        "List",
+        "Tagging",
+        "Write"
+      ]
+    }
+  ]
+}
