@@ -1,0 +1,35 @@
+# Optional local overrides. Copy to docker-compose.override.yml - `docker compose` merges that file
+# automatically with docker-compose.yml. It is personal: do not commit it.
+#   cp docker-compose.override.example.yml docker-compose.override.yml
+#
+# Live code: the image installs the package into site-packages, so the mounted sources are put
+# FIRST on PYTHONPATH. Restart a service to pick up changes (model-server reloads by itself).
+services:
+  stream-scorer:
+    volumes:
+      - ./src:/app/src:ro
+    environment:
+      PYTHONPATH: /app/src:/app
+  model-server:
+    volumes:
+      - ./src:/app/src:ro
+    environment:
+      PYTHONPATH: /app/src:/app
+    command: ["uvicorn", "wikipulse.services.model_server:app", "--host", "0.0.0.0", "--port", "8000",
+              "--reload", "--reload-dir", "/app/src"]
+  flows:
+    volumes:
+      - ./src:/app/src:ro
+      - ./pipelines:/app/pipelines:ro
+      - ./.git:/app/.git:ro          # lets the train flow record git_sha
+    environment:
+      PYTHONPATH: /app/src:/app
+      # Pulse Digest (optional): try other models (pull them first:
+      #   docker compose exec ollama ollama pull <model>)
+      # WIKIPULSE_LLM_MODEL: qwen3.5:9b
+      # WIKIPULSE_LLM_JUDGE_MODEL: gemma4:12b
+
+  # Less memory on a small laptop: lower Kafka heap
+  kafka:
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx384m"
