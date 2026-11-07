@@ -1,0 +1,888 @@
+# WikiPulse - Phase 1 (Docker Compose). Also the demo fallback for Phase 2.
+#
+#   cp .env.example .env
+#   docker compose --profile core up -d --build     # pipeline + metrics + traces (~9 GB limits)
+#   docker compose --profile full up -d --build     # + Loki/Alloy (logs) + Evidently UI (~10 GB)
+#
+# Names, ports, topics and databases follow docs/architecture.md (sections 1, 3, 5, 11, 12).
+# Every Python service runs from ONE image (docker/Dockerfile) and differs only by `command`.
+# Only official upstream images are used (no Bitnami, no MinIO).
+
+name: wikipulse
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+# Shared environment of every WikiPulse Python service (spec section 3, Compose hostnames).
+x-app-env: &app-env
+  PYTHONUNBUFFERED: "1"
+  WIKIPULSE_WIKIS: ${WIKIPULSE_WIKIS:-enwiki,viwiki}
+  WIKIPULSE_USER_AGENT: ${WIKIPULSE_USER_AGENT:-WikiPulse/0.1 (MLOps course project; https://github.com/kidcry0x/wikipulse_mlops)}
+  WIKIPULSE_API_REQUESTS_PER_MINUTE: ${WIKIPULSE_API_REQUESTS_PER_MINUTE:-8}
+  WIKIPULSE_KAFKA_BOOTSTRAP: kafka:9092
+  WIKIPULSE_REDIS_URL: redis://redis:6379/0
+  WIKIPULSE_POSTGRES_DSN: postgresql://wikipulse:${WIKIPULSE_DB_PASSWORD:-wikipulse}@postgres:5432/wikipulse
+  WIKIPULSE_S3_ENDPOINT: http://seaweedfs:8333
+  WIKIPULSE_S3_BUCKET: ${WIKIPULSE_S3_BUCKET:-wikipulse}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-wikipulse}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-wikipulse-secret}
+  AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+  MLFLOW_TRACKING_URI: http://mlflow:5000
+  MLFLOW_S3_ENDPOINT_URL: http://seaweedfs:8333
+  # Fail fast instead of MLflow's default 7 retries / 120 s timeout (a poll could hang minutes).
+  MLFLOW_HTTP_REQUEST_MAX_RETRIES: "3"
+  MLFLOW_HTTP_REQUEST_TIMEOUT: "60"
+  WIKIPULSE_MODEL_NAME: ${WIKIPULSE_MODEL_NAME:-wikipulse-revert-risk}
+  WIKIPULSE_MODEL_ALIAS: ${WIKIPULSE_MODEL_ALIAS:-champion}
+  WIKIPULSE_MODEL_VERSION: ${WIKIPULSE_MODEL_VERSION:-}
+  WIKIPULSE_MODEL_POLL_SECONDS: ${WIKIPULSE_MODEL_POLL_SECONDS:-60}
+  WIKIPULSE_MODEL_SERVER_URL: http://model-server:8000
+  WIKIPULSE_LABEL_WINDOW_HOURS: ${WIKIPULSE_LABEL_WINDOW_HOURS:-48}
+  WIKIPULSE_BACKFILL_SINCE: ${WIKIPULSE_BACKFILL_SINCE:-}
+  WIKIPULSE_PREFECT_API_URL: http://prefect:4200/api
+  PREFECT_API_URL: http://prefect:4200/api
+  WIKIPULSE_PUSHGATEWAY_URL: http://pushgateway:9091
+  WIKIPULSE_OTLP_ENDPOINT: http://tempo:4318
+  WIKIPULSE_TRACING_ENABLED: ${WIKIPULSE_TRACING_ENABLED:-true}
+  WIKIPULSE_USER_HASH_SALT: ${WIKIPULSE_USER_HASH_SALT:-change-me}
+  WIKIPULSE_LOG_LEVEL: ${WIKIPULSE_LOG_LEVEL:-INFO}
+  # Pulse Digest (optional LLM). Without the `llm` profile Ollama is absent and the digest
+  # flow falls back to a stats-only text, by design.
+  WIKIPULSE_OLLAMA_URL: ${WIKIPULSE_OLLAMA_URL:-http://ollama:11434}
+  WIKIPULSE_LLM_MODEL: ${WIKIPULSE_LLM_MODEL:-qwen3.5:9b}
+  WIKIPULSE_LLM_JUDGE_MODEL: ${WIKIPULSE_LLM_JUDGE_MODEL:-gemma4:12b}
+
+# Base of every WikiPulse Python service.
+x-app: &app
+  image: ${WIKIPULSE_IMAGE:-wikipulse-app:dev}
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  profiles: ["core", "full"]
+  restart: unless-stopped
+  init: true
+  logging: *default-logging
+  stop_grace_period: 20s
+
+# One Cloudflare quick tunnel (public demo, --profile demo): its metrics server tells the portal
+# which *.trycloudflare.com hostname it got (GET :20241/quicktunnel).
+x-tunnel: &tunnel
+  image: cloudflare/cloudflared:2026.12.0
+  profiles: ["demo"]
+  restart: unless-stopped
+  logging: *default-logging
+  depends_on: [demo-gateway]
+  deploy:
+    resources:
+      limits: {cpus: "0.25", memory: 96M}
+
+# Liveness of long-running workers: heartbeat file written on every loop (spec section 13).
+x-worker-healthcheck: &worker-healthcheck
+  test: ["CMD", "python", "-m", "wikipulse.health", "check", "--max-age", "60"]
+  interval: 30s
+  timeout: 10s
+  retries: 3
+  start_period: 90s
+
+services:
+  # ---------------------------------------------------------------- Kafka (KRaft)
+  kafka:
+    image: apache/kafka:4.3.2
+    profiles: ["core", "full"]
+    hostname: kafka
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "${KAFKA_HOST_PORT:-9094}:9094"
+    environment:
+      CLUSTER_ID: PS6KMdsARHGY7Dqv8cjxEw
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      # internal kafka:9092 for containers, localhost:9094 for the host, 29093 for the KRaft controller
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:9094,CONTROLLER://:29093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:${KAFKA_HOST_PORT:-9094}
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_NUM_PARTITIONS: 6
+      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      # The CLI shares KAFKA_HEAP_OPTS with the broker, so give it a small heap.
+      test: ["CMD-SHELL", "KAFKA_HEAP_OPTS=-Xmx64m /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1 || exit 1"]
+      interval: 20s
+      timeout: 20s
+      retries: 6
+      start_period: 40s
+    deploy:
+      resources:
+        limits: {cpus: "2.0", memory: 1024M}
+
+  # One-shot: create the 4 topics of spec section 5 (idempotent).
+  kafka-init:
+    image: apache/kafka:4.3.2
+    profiles: ["core", "full"]
+    restart: "no"
+    logging: *default-logging
+    depends_on:
+      kafka: {condition: service_healthy}
+    environment:
+      KAFKA_HEAP_OPTS: -Xmx128m
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        BS=kafka:9092
+        create() {
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$$BS" --create --if-not-exists \
+            --topic "$$1" --partitions "$$2" --replication-factor 1 \
+            --config retention.ms=604800000
+        }
+        create wiki.edits.raw 6
+        create wiki.edits.clean 6
+        create wiki.edits.dlq 1
+        create wiki.labels 3
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server "$$BS" --describe \
+          --topic 'wiki\..*' | grep -E '^Topic:' || true
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 256M}
+
+  # ---------------------------------------------------------------- PostgreSQL
+  postgres:
+    image: postgres:18.7-alpine
+    profiles: ["core", "full"]
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres-change-me}
+      # read by init.sql via \getenv
+      WIKIPULSE_DB_PASSWORD: ${WIKIPULSE_DB_PASSWORD:-wikipulse}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-grafana-reader-change-me}
+    volumes:
+      # Postgres >= 18 keeps PGDATA in /var/lib/postgresql/<major>/docker: mount the parent.
+      - postgres-data:/var/lib/postgresql
+      - ./deploy/compose/postgres/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+    command: ["postgres", "-c", "max_connections=200", "-c", "shared_buffers=128MB"]
+    healthcheck:
+      # TCP check: during initdb the temporary server listens on the unix socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d wikipulse"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 512M}
+
+  # ---------------------------------------------------------------- Redis
+  redis:
+    image: redis:8.12.2-alpine
+    profiles: ["core", "full"]
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "${REDIS_HOST_PORT:-6379}:6379"
+    # volatile-lru: only keys with a TTL can be evicted, so the SSE cursors (no TTL) are never lost.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "200mb", "--maxmemory-policy", "volatile-lru"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 256M}
+
+  # ---------------------------------------------------------------- SeaweedFS (S3)
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.57
+    profiles: ["core", "full"]
+    hostname: seaweedfs
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "${S3_HOST_PORT:-18333}:8333"
+    # entrypoint `server` adds -dir=/data -volume.max=0 -master.volumeSizeLimitMB=1024
+    command:
+      - server
+      - -ip=seaweedfs
+      - -ip.bind=0.0.0.0
+      - -filer
+      - -s3
+      - -s3.port=8333
+      - -s3.config=/etc/seaweedfs/s3.json
+      - -metricsPort=9327
+    volumes:
+      - seaweedfs-data:/data
+      - ./deploy/compose/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8333/healthz >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 384M}
+
+  # One-shot: create bucket `wikipulse` (prefixes of spec section 12 are created on first write).
+  seaweedfs-init:
+    image: chrislusf/seaweedfs:4.57
+    profiles: ["core", "full"]
+    restart: "no"
+    logging: *default-logging
+    depends_on:
+      seaweedfs: {condition: service_healthy}
+    environment:
+      BUCKET: ${WIKIPULSE_S3_BUCKET:-wikipulse}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        SHELL_ARGS="-master=seaweedfs:9333 -filer=seaweedfs:8888"
+        for i in $$(seq 1 30); do
+          if echo "s3.bucket.list" | weed shell $$SHELL_ARGS 2>/dev/null | grep -qw "$$BUCKET"; then
+            echo "bucket $$BUCKET exists"; exit 0
+          fi
+          echo "s3.bucket.create -name $$BUCKET" | weed shell $$SHELL_ARGS || true
+          sleep 2
+        done
+        echo "could not create bucket $$BUCKET" >&2; exit 1
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 128M}
+
+  # ---------------------------------------------------------------- MLflow
+  mlflow:
+    build:
+      context: .
+      dockerfile: docker/mlflow.Dockerfile
+    image: wikipulse-mlflow:3.18.1
+    profiles: ["core", "full"]
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "${MLFLOW_HOST_PORT:-5000}:5000"
+    depends_on:
+      postgres: {condition: service_healthy}
+      seaweedfs-init: {condition: service_completed_successfully}
+    environment:
+      MLFLOW_S3_ENDPOINT_URL: http://seaweedfs:8333
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-wikipulse}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-wikipulse-secret}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+      # MLflow >= 3.5 validates the Host header (DNS-rebinding protection).
+      # *.ts.net: the Tailscale name of this machine (remote viewing, docs/remote-access.md)
+      MLFLOW_SERVER_ALLOWED_HOSTS: mlflow,mlflow:*,localhost,localhost:*,127.0.0.1,127.0.0.1:*,*.ts.net,*.ts.net:*
+      # MLflow >= 3.x starts a Huey job runner (8 processes, ~250 MB each) for server-side GenAI
+      # scorers; WikiPulse does not use it, and when it is OOM-killed the server exits (code 0).
+      MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --workers=1
+      - --backend-store-uri=postgresql://wikipulse:${WIKIPULSE_DB_PASSWORD:-wikipulse}@postgres:5432/mlflow
+      # Proxied artifacts: clients use mlflow-artifacts:/ and never need S3 credentials.
+      - --serve-artifacts
+      - --artifacts-destination=s3://${WIKIPULSE_S3_BUCKET:-wikipulse}/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=5)"]
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 60s
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 768M}
+
+  # ---------------------------------------------------------------- Prefect server
+  prefect:
+    image: prefecthq/prefect:3.9.8-python3.12
+    profiles: ["core", "full"]
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "${PREFECT_HOST_PORT:-4200}:4200"
+    depends_on:
+      postgres: {condition: service_healthy}
+    environment:
+      PREFECT_SERVER_DATABASE_CONNECTION_URL: postgresql+asyncpg://wikipulse:${WIKIPULSE_DB_PASSWORD:-wikipulse}@postgres:5432/prefect
+      PREFECT_SERVER_API_HOST: 0.0.0.0
+      # relative: the browser calls /api on whatever host it opened the UI from (localhost or a
+      # Tailscale name), so the UI also works when viewed from another device
+      PREFECT_SERVER_UI_API_URL: /api
+      PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+      PREFECT_LOGGING_SERVER_LEVEL: WARNING
+    command: ["prefect", "server", "start", "--host", "0.0.0.0", "--port", "4200"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4200/api/health', timeout=5)"]
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 60s
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 512M}
+
+  # ================================================================ WikiPulse services (spec section 1)
+  edit-ingestor:
+    <<: *app
+    command: ["python", "-m", "wikipulse.services.edit_ingestor"]
+    environment:
+      <<: *app-env
+      WIKIPULSE_SERVICE_NAME: edit-ingestor
+      WIKIPULSE_METRICS_PORT: "9101"
+    depends_on:
+      kafka-init: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck: *worker-healthcheck
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 256M}
+
+  label-ingestor:
+    <<: *app
+    command: ["python", "-m", "wikipulse.services.label_ingestor"]
+    environment:
+      <<: *app-env
+      WIKIPULSE_SERVICE_NAME: label-ingestor
+      WIKIPULSE_METRICS_PORT: "9102"
+    depends_on:
+      kafka-init: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck: *worker-healthcheck
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 256M}
+
+  benchmark-ingestor:
+    <<: *app
+    command: ["python", "-m", "wikipulse.services.benchmark_ingestor"]
+    environment:
+      <<: *app-env
+      WIKIPULSE_SERVICE_NAME: benchmark-ingestor
+      WIKIPULSE_METRICS_PORT: "9103"
+    depends_on:
+      redis: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+    healthcheck: *worker-healthcheck
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 256M}
+
+  validator:
+    <<: *app
+    command: ["python", "-m", "wikipulse.services.validator"]
+    environment:
+      <<: *app-env
+      WIKIPULSE_SERVICE_NAME: validator
+      WIKIPULSE_METRICS_PORT: "9104"
+    depends_on:
+      kafka-init: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck: *worker-healthcheck
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 256M}
+
+  stream-scorer:
+    <<: *app
+    command: ["python", "-m", "wikipulse.services.stream_scorer"]
+    environment:
+      <<: *app-env
+      WIKIPULSE_SERVICE_NAME: stream-scorer
+      WIKIPULSE_METRICS_PORT: "9105"
+    depends_on:
+      kafka-init: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+      # started, not healthy: the scorer has a fallback chain (Lift Wing -> M0 rules)
+      model-server: {condition: service_started}
+    healthcheck: *worker-healthcheck
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 384M}
+
+  label-joiner:
+    <<: *app
+    command: ["python", "-m", "wikipulse.services.label_joiner"]
+    environment:
+      <<: *app-env
+      WIKIPULSE_SERVICE_NAME: label-joiner
+      WIKIPULSE_METRICS_PORT: "9106"
+    depends_on:
+      kafka-init: {condition: service_completed_successfully}
+      postgres: {condition: service_healthy}
+    healthcheck: *worker-healthcheck
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 512M}
+
+  archiver:
+    <<: *app
+    command: ["python", "-m", "wikipulse.services.archiver"]
+    environment:
+      <<: *app-env
+      WIKIPULSE_SERVICE_NAME: archiver
+      WIKIPULSE_METRICS_PORT: "9107"
+    depends_on:
+      kafka-init: {condition: service_completed_successfully}
+      seaweedfs-init: {condition: service_completed_successfully}
+    healthcheck: *worker-healthcheck
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 384M}
+
+  model-server:
+    <<: *app
+    command: ["uvicorn", "wikipulse.services.model_server:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "${MODEL_SERVER_HOST_PORT:-18000}:8000"
+    environment:
+      <<: *app-env
+      WIKIPULSE_SERVICE_NAME: model-server
+      WIKIPULSE_METRICS_PORT: "8000"
+    depends_on:
+      mlflow: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 512M}
+
+  retrain-trigger:
+    <<: *app
+    command: ["uvicorn", "wikipulse.services.retrain_trigger:app", "--host", "0.0.0.0", "--port", "8090"]
+    ports:
+      - "${RETRAIN_TRIGGER_HOST_PORT:-18090}:8090"
+    environment:
+      <<: *app-env
+      WIKIPULSE_SERVICE_NAME: retrain-trigger
+      WIKIPULSE_METRICS_PORT: "8090"
+    depends_on:
+      prefect: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 8090), 3).close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 192M}
+
+  # Prefect serve() process running all flows of spec section 15 (train, retrain, drift-check, build-dataset).
+  flows:
+    <<: *app
+    command: ["python", "-m", "pipelines.serve"]
+    environment:
+      <<: *app-env
+      WIKIPULSE_SERVICE_NAME: flows
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets WIKIPULSE_OLLAMA_URL point at a host Ollama
+    depends_on:
+      prefect: {condition: service_healthy}
+      mlflow: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+      seaweedfs-init: {condition: service_completed_successfully}
+    deploy:
+      resources:
+        # Training on the 27-day dataset peaked at 3.4 GiB (kind, Prefect job); idle it uses ~300 MB.
+        limits: {cpus: "4.0", memory: 4G}
+
+  # ================================================================ Monitoring
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    profiles: ["core", "full"]
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "${PROMETHEUS_HOST_PORT:-9090}:9090"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-lifecycle
+      - --enable-feature=exemplar-storage
+    volumes:
+      - ./deploy/compose/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/compose/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:9090/-/healthy || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 512M}
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    profiles: ["core", "full"]
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "${ALERTMANAGER_HOST_PORT:-9093}:9093"
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --web.external-url=http://localhost:${ALERTMANAGER_HOST_PORT:-9093}
+    volumes:
+      - ./deploy/compose/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    # Notification secrets come from .env and are mounted as files under /run/secrets.
+    secrets:
+      - telegram_bot_token
+      - telegram_chat_id
+      - discord_webhook_url
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:9093/-/healthy || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits: {cpus: "0.25", memory: 96M}
+
+  pushgateway:
+    image: prom/pushgateway:v1.11.5
+    profiles: ["core", "full"]
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "${PUSHGATEWAY_HOST_PORT:-9091}:9091"
+    command: ["--persistence.file=/pushgateway/metrics.db", "--persistence.interval=1m"]
+    volumes:
+      - pushgateway-data:/pushgateway
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:9091/-/healthy || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits: {cpus: "0.25", memory: 64M}
+
+  kafka-exporter:
+    image: danielqsj/kafka-exporter:v1.12.0
+    profiles: ["core", "full"]
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "${KAFKA_EXPORTER_HOST_PORT:-9308}:9308"
+    command:
+      - --kafka.server=kafka:9092
+      # default protocol 2.0.0 is below the Kafka 4.x minimum (2.1)
+      - --kafka.version=3.9.0
+      - --topic.filter=^wiki\..*
+      - --group.filter=^(validator|stream-scorer|archiver|label-joiner)$$
+    depends_on:
+      kafka-init: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:9308/metrics || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    deploy:
+      resources:
+        limits: {cpus: "0.25", memory: 64M}
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    profiles: ["core", "full"]
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "${GRAFANA_HOST_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin-change-me}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/wikipulse-model-serving.json
+      # read-only role of the Postgres datasource (Pulse Digest table), see postgres/init.sql
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-grafana-reader-change-me}
+    volumes:
+      - ./deploy/compose/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/compose/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      prometheus: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 320M}
+
+  # Traces (OTLP gRPC 4317 / HTTP 4318). Distroless image: no shell, so no in-container healthcheck.
+  tempo:
+    image: grafana/tempo:3.1.2
+    profiles: ["core", "full"]
+    restart: unless-stopped
+    logging: *default-logging
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    ports:
+      - "${TEMPO_HOST_PORT:-3200}:3200"
+      - "${OTLP_GRPC_HOST_PORT:-4317}:4317"
+      - "${OTLP_HTTP_HOST_PORT:-4318}:4318"
+    volumes:
+      - ./deploy/compose/tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 320M}
+
+  # ---------------------------------------------------------------- profile `full` only
+  # Logs. Distroless image: no shell, so no in-container healthcheck.
+  loki:
+    image: grafana/loki:3.7.11
+    profiles: ["full"]
+    restart: unless-stopped
+    logging: *default-logging
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    ports:
+      - "${LOKI_HOST_PORT:-3100}:3100"
+    volumes:
+      - ./deploy/compose/loki/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 384M}
+
+  # Collects the stdout JSON logs of every container of this project and ships them to Loki.
+  alloy:
+    image: grafana/alloy:v1.22.1
+    profiles: ["full"]
+    restart: unless-stopped
+    logging: *default-logging
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./deploy/compose/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
+    depends_on:
+      - loki
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 192M}
+
+  evidently-ui:
+    image: evidently/evidently-service:0.7.23
+    profiles: ["full"]
+    restart: unless-stopped
+    logging: *default-logging
+    # image entrypoint: `evidently ui --host 0.0.0.0`
+    command: ["--port", "8085", "--workspace", "/app/workspace"]
+    ports:
+      - "${EVIDENTLY_HOST_PORT:-18085}:8085"
+    volumes:
+      - evidently-data:/app/workspace
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8085/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 320M}
+
+  # ================================================================ LLM (optional: --profile llm)
+  ollama:
+    image: ollama/ollama:0.40.22
+    profiles: ["llm"]
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - "127.0.0.1:${OLLAMA_HOST_PORT:-11434}:11434"
+    environment:
+      # Free VRAM quickly: the GPU is shared with other work; the digest flow also unloads
+      # each model explicitly (keep_alive=0) once its batch is done.
+      OLLAMA_KEEP_ALIVE: 1m
+      # One model in VRAM at a time: the digest flow batches all generations, then all judge
+      # calls, so a 16 GB GPU never holds the 9B writer and the 12B judge together.
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_CONTEXT_LENGTH: "4096"   # prompts are ~1.1k tokens; a small KV cache saves VRAM
+      OLLAMA_FLASH_ATTENTION: "1"   # smaller KV cache in VRAM
+      OLLAMA_NO_CLOUD: "true"       # local inference only: edits never leave the machine
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # Pulls the writer and judge models once (no-op when they are already in the volume).
+  ollama-pull:
+    image: ollama/ollama:0.40.22
+    profiles: ["llm"]
+    logging: *default-logging
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      WIKIPULSE_LLM_MODEL: ${WIKIPULSE_LLM_MODEL:-qwen3.5:9b}
+      WIKIPULSE_LLM_JUDGE_MODEL: ${WIKIPULSE_LLM_JUDGE_MODEL:-gemma4:12b}
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["ollama pull \"$$WIKIPULSE_LLM_MODEL\" && ollama pull \"$$WIKIPULSE_LLM_JUDGE_MODEL\""]
+    depends_on:
+      ollama: {condition: service_healthy}
+    restart: "no"
+
+  # ================================================================ Public demo (optional: --profile demo)
+  # docs/demo.md. A Caddy gateway puts one login in front of every UI, and one Cloudflare quick
+  # tunnel per UI gives it a public https://*.trycloudflare.com address (no account, no open port;
+  # the address changes whenever a tunnel container restarts). Start with `bash scripts/demo.sh up`.
+  # Needs the kind cluster's Docker network `kind` (make k8s-up) for the phase-2 links.
+  demo-gateway:
+    image: caddy:2.11.9-alpine
+    profiles: ["demo"]
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      DEMO_USER: ${DEMO_USER:-wikipulse}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      KIND_NODE: ${KIND_NODE:-wikipulse-control-plane}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        [ -n "$$DEMO_PASSWORD" ] || { echo "DEMO_PASSWORD is empty: run bash scripts/demo.sh up"; exit 1; }
+        export DEMO_PASSWORD_HASH="$$(caddy hash-password --plaintext "$$DEMO_PASSWORD")"
+        export DEMO_TOKEN="$$(printf '%s' "wikipulse-demo:$$DEMO_PASSWORD" | sha256sum | cut -c1-32)"
+        unset DEMO_PASSWORD
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    ports:
+      - "127.0.0.1:${DEMO_PORTAL_HOST_PORT:-18080}:8080"
+    volumes:
+      - ./deploy/demo:/etc/caddy:ro
+      - ../3_report:/srv/docs/report:ro
+      - ../4_slides:/srv/docs/slides:ro
+    networks: [default, kind]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8079/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 128M}
+
+  tunnel-portal:
+    <<: *tunnel
+    command: ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:20241", "--url", "http://demo-gateway:8080"]
+  tunnel-grafana:
+    <<: *tunnel
+    command: ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:20241", "--url", "http://demo-gateway:8081"]
+  tunnel-mlflow:
+    <<: *tunnel
+    command: ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:20241", "--url", "http://demo-gateway:8082"]
+  tunnel-prefect:
+    <<: *tunnel
+    command: ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:20241", "--url", "http://demo-gateway:8083"]
+  tunnel-prometheus:
+    <<: *tunnel
+    command: ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:20241", "--url", "http://demo-gateway:8084"]
+  tunnel-alertmanager:
+    <<: *tunnel
+    command: ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:20241", "--url", "http://demo-gateway:8085"]
+  tunnel-api:
+    <<: *tunnel
+    command: ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:20241", "--url", "http://demo-gateway:8086"]
+  tunnel-k8s-grafana:
+    <<: *tunnel
+    command: ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:20241", "--url", "http://demo-gateway:8091"]
+  tunnel-k8s-rollouts:
+    <<: *tunnel
+    command: ["tunnel", "--no-autoupdate", "--metrics", "0.0.0.0:20241", "--url", "http://demo-gateway:8092"]
+
+  # Sends the portal's new link to Telegram after each restart (needs a valid bot token in .env).
+  demo-announce:
+    image: curlimages/curl:8.24.0
+    profiles: ["demo"]
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    entrypoint: ["/bin/sh", "/demo/announce.sh"]
+    volumes:
+      - ./deploy/demo:/demo:ro
+    secrets: [telegram_bot_token, telegram_chat_id]
+    depends_on: [tunnel-portal]
+    deploy:
+      resources:
+        limits: {cpus: "0.1", memory: 32M}
+
+secrets:
+  telegram_bot_token:
+    environment: TELEGRAM_BOT_TOKEN
+  telegram_chat_id:
+    environment: TELEGRAM_CHAT_ID
+  discord_webhook_url:
+    environment: DISCORD_WEBHOOK_URL
+
+volumes:
+  ollama-data:   # LLM weights (~15 GB): inside Docker's disk image, i.e. on E: (SSD) here
+  kafka-data:
+  postgres-data:
+  redis-data:
+  seaweedfs-data:
+  prometheus-data:
+  alertmanager-data:
+  pushgateway-data:
+  grafana-data:
+  tempo-data:
+  loki-data:
+  alloy-data:
+  evidently-data:
+
+networks:
+  default:
+    name: wikipulse
+  # kind's own network (created by `kind create cluster`): the demo gateway reaches NodePorts on it.
+  kind:
+    name: kind
+    external: true
