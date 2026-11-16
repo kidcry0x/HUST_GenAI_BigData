@@ -1,0 +1,114 @@
+# Prometheus (Compose phase). Targets and ports follow docs/architecture.md section 1.
+# Every WikiPulse job is named `wikipulse-<service>` so that the alert
+# `WikiPulseServiceDown` (up{job=~"wikipulse-.*"} == 0) covers all of them.
+# Static targets on purpose: a stopped container makes the scrape fail (up == 0) instead of
+# silently disappearing from DNS-based discovery.
+
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+  external_labels:
+    env: compose
+    project: wikipulse
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  # ------------------------------------------------------------------ WikiPulse services
+  - job_name: wikipulse-edit-ingestor
+    static_configs:
+      - targets: ["edit-ingestor:9101"]
+        labels: {service: edit-ingestor}
+
+  - job_name: wikipulse-label-ingestor
+    static_configs:
+      - targets: ["label-ingestor:9102"]
+        labels: {service: label-ingestor}
+
+  - job_name: wikipulse-benchmark-ingestor
+    static_configs:
+      - targets: ["benchmark-ingestor:9103"]
+        labels: {service: benchmark-ingestor}
+
+  - job_name: wikipulse-validator
+    static_configs:
+      - targets: ["validator:9104"]
+        labels: {service: validator}
+
+  - job_name: wikipulse-stream-scorer
+    static_configs:
+      - targets: ["stream-scorer:9105"]
+        labels: {service: stream-scorer}
+
+  - job_name: wikipulse-label-joiner
+    static_configs:
+      - targets: ["label-joiner:9106"]
+        labels: {service: label-joiner}
+
+  - job_name: wikipulse-archiver
+    static_configs:
+      - targets: ["archiver:9107"]
+        labels: {service: archiver}
+
+  # FastAPI services expose /metrics on their HTTP port.
+  - job_name: wikipulse-model-server
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["model-server:8000"]
+        labels: {service: model-server}
+
+  - job_name: wikipulse-retrain-trigger
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["retrain-trigger:8090"]
+        labels: {service: retrain-trigger}
+
+  # ------------------------------------------------------------------ batch jobs (Prefect flows)
+  # Flows push to the Pushgateway (jobs `train`, `drift_check`); keep their job/instance labels.
+  - job_name: pushgateway
+    honor_labels: true
+    static_configs:
+      - targets: ["pushgateway:9091"]
+
+  # ------------------------------------------------------------------ infrastructure
+  # kafka_consumergroup_lag{consumergroup, topic, partition}
+  - job_name: kafka-exporter
+    scrape_interval: 30s
+    static_configs:
+      - targets: ["kafka-exporter:9308"]
+
+  - job_name: seaweedfs
+    static_configs:
+      - targets: ["seaweedfs:9327"]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["alertmanager:9093"]
+
+  - job_name: grafana
+    static_configs:
+      - targets: ["grafana:3000"]
+
+  - job_name: tempo
+    static_configs:
+      - targets: ["tempo:3200"]
+
+  # profile `full` only (scrape errors are expected with the `core` profile)
+  - job_name: loki
+    static_configs:
+      - targets: ["loki:3100"]
+
+  - job_name: alloy
+    static_configs:
+      - targets: ["alloy:12345"]

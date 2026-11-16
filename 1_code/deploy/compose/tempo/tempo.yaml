@@ -1,0 +1,47 @@
+# Grafana Tempo 3.x, monolithic mode (-target=all, the default). No Kafka needed in this mode.
+# Tempo 3 removed the `ingester` and `compactor` blocks: the live-store keeps recent traces and
+# backend_scheduler / backend_worker handle compaction and retention.
+# Receivers: OTLP gRPC 4317 and OTLP HTTP 4318 (WikiPulse services export OTLP/HTTP, spec section 16).
+
+stream_over_http_enabled: true
+
+server:
+  http_listen_port: 3200
+  log_level: warn
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: "0.0.0.0:4317"
+        http:
+          endpoint: "0.0.0.0:4318"
+
+live_store:
+  # keep the in-memory footprint small on a laptop
+  max_live_traces_bytes: 67108864
+  wal:
+    path: /var/tempo/live-store/traces
+  shutdown_marker_dir: /var/tempo/live-store/shutdown-marker
+
+backend_scheduler:
+  provider:
+    compaction:
+      compaction:
+        block_retention: 72h
+
+backend_worker:
+  compaction:
+    block_retention: 72h
+
+storage:
+  trace:
+    backend: local
+    wal:
+      path: /var/tempo/wal
+    local:
+      path: /var/tempo/blocks
+
+usage_report:
+  reporting_enabled: false

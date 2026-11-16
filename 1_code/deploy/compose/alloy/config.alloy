@@ -1,0 +1,80 @@
+// Grafana Alloy (Compose phase): Docker container logs -> Loki.
+// WikiPulse services log one JSON object per line on stdout (spec section 16):
+//   {"ts", "level", "service", "message", "trace_id", "span_id", ...}
+// Labels kept low-cardinality: service, container, level. trace_id/span_id -> structured metadata.
+
+discovery.docker "containers" {
+  host             = "unix:///var/run/docker.sock"
+  refresh_interval = "15s"
+
+  // only containers of this Compose project
+  filter {
+    name   = "label"
+    values = ["com.docker.compose.project=wikipulse"]
+  }
+}
+
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+    target_label  = "compose_project"
+  }
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.containers.output
+  forward_to = [loki.process.wikipulse.receiver]
+}
+
+loki.process "wikipulse" {
+  // JSON lines from WikiPulse services; non-JSON lines (Kafka, Postgres, ...) pass through unchanged.
+  stage.json {
+    expressions = {
+      ts       = "ts",
+      level    = "level",
+      trace_id = "trace_id",
+      span_id  = "span_id",
+    }
+  }
+
+  stage.timestamp {
+    source            = "ts"
+    format            = "RFC3339Nano"
+    action_on_failure = "skip"
+  }
+
+  stage.labels {
+    values = {
+      level = "",
+    }
+  }
+
+  stage.structured_metadata {
+    values = {
+      trace_id = "",
+      span_id  = "",
+    }
+  }
+
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

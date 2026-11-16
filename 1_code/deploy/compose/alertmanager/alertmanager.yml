@@ -1,0 +1,98 @@
+# Alertmanager (Compose phase) - routing of docs/architecture.md section 14.
+#   action="retrain"  -> retrain-trigger webhook (Prefect deployment retrain/auto, 6 h cooldown in the service)
+#   severity=critical -> Telegram + Discord, immediately
+#   severity=warning  -> Discord, batched (fewer, grouped notifications = less alert fatigue)
+# Secrets are files mounted by Compose from .env (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, DISCORD_WEBHOOK_URL).
+# The Kubernetes copy lives in deploy/k8s/helm-values/kube-prometheus-stack.yaml (alertmanager.config).
+# Validate:  amtool check-config deploy/compose/alertmanager/alertmanager.yml
+
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: warning
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 12h
+  routes:
+    # Self-healing: alerts that trigger an automatic retrain. Send once per group, never "resolved".
+    - receiver: retrain-trigger
+      matchers:
+        - action="retrain"
+      group_wait: 1m
+      group_interval: 30m
+      repeat_interval: 6h
+
+    - receiver: critical
+      matchers:
+        - severity="critical"
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 1h
+
+    - receiver: warning
+      matchers:
+        - severity="warning"
+      group_wait: 2m
+      group_interval: 30m
+      repeat_interval: 24h
+
+inhibit_rules:
+  # A dead service explains every other alert of the same job.
+  - source_matchers:
+      - alertname="WikiPulseServiceDown"
+    target_matchers:
+      - alertname!="WikiPulseServiceDown"
+    equal: [job]
+  # Fallbacks are the expected consequence of model-server errors.
+  - source_matchers:
+      - alertname="WikiPulseModelServerErrors"
+    target_matchers:
+      - alertname="WikiPulseFallbackActive"
+  # No events means nothing to score: latency/positives alerts are noise.
+  - source_matchers:
+      - alertname="WikiPulseIngestionStalled"
+    target_matchers:
+      - alertname=~"WikiPulseNoPositivePredictions|WikiPulseScoringLatencyHigh"
+
+receivers:
+  - name: retrain-trigger
+    webhook_configs:
+      - url: http://retrain-trigger:8090/alerts
+        send_resolved: false
+        max_alerts: 20
+        timeout: 10s
+
+  - name: critical
+    telegram_configs:
+      - bot_token_file: /run/secrets/telegram_bot_token
+        chat_id_file: /run/secrets/telegram_chat_id
+        parse_mode: HTML
+        send_resolved: true
+        message: |-
+          [{{ .Status | toUpper }}] <b>{{ .CommonLabels.alertname }}</b> ({{ .CommonLabels.severity }})
+          {{ range .Alerts }}• {{ .Annotations.summary }}
+          {{ .Annotations.description }}
+          Runbook: {{ .Annotations.runbook_url }}
+          {{ end }}
+    discord_configs:
+      - webhook_url_file: /run/secrets/discord_webhook_url
+        send_resolved: true
+        title: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }} ({{ .CommonLabels.severity }})'
+        message: |-
+          {{ range .Alerts }}**{{ .Annotations.summary }}**
+          {{ .Annotations.description }}
+          Runbook: {{ .Annotations.runbook_url }}
+          {{ end }}
+
+  - name: warning
+    discord_configs:
+      - webhook_url_file: /run/secrets/discord_webhook_url
+        send_resolved: true
+        title: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }} ({{ .CommonLabels.severity }})'
+        message: |-
+          {{ range .Alerts }}**{{ .Annotations.summary }}**
+          {{ .Annotations.description }}
+          Runbook: {{ .Annotations.runbook_url }}
+          {{ end }}
