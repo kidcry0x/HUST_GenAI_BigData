@@ -1,0 +1,16 @@
+# Loads every JSON file of deploy/compose/grafana/dashboards (mounted at /etc/grafana/dashboards)
+# into the "WikiPulse" folder. Edit in the UI, then export the JSON back into the repo.
+apiVersion: 1
+
+providers:
+  - name: wikipulse
+    orgId: 1
+    folder: WikiPulse
+    folderUid: wikipulse
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards
+      foldersFromFilesStructure: false

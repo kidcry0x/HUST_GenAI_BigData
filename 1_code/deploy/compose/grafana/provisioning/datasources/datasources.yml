@@ -1,0 +1,105 @@
+# Grafana datasources (Compose phase). UIDs are fixed (prometheus, loki, tempo, alertmanager,
+# wikipulse-postgres) so the
+# dashboards in deploy/compose/grafana/dashboards work unchanged on Kubernetes (same UIDs there).
+# Correlations: Tempo trace -> Loki logs (trace_id), Loki log line -> Tempo trace,
+# Prometheus exemplar -> Tempo trace.
+apiVersion: 1
+
+datasources:
+  # Read-only role (postgres/init.sql). Used by the Pulse Digest dashboard (table digest_items).
+  - name: WikiPulse DB
+    uid: wikipulse-postgres
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: grafana_reader
+    editable: false
+    jsonData:
+      database: wikipulse
+      sslmode: disable
+      postgresVersion: 1800
+      maxOpenConns: 4
+    secureJsonData:
+      password: ${GRAFANA_DB_PASSWORD}
+
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMethod: POST
+      prometheusType: Prometheus
+      timeInterval: 15s
+      exemplarTraceIdDestinations:
+        - name: trace_id
+          datasourceUid: tempo
+          urlDisplayLabel: View trace
+
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    editable: false
+    jsonData:
+      maxLines: 1000
+      derivedFields:
+        # JSON log lines carry "trace_id":"<32 hex>" (spec section 16)
+        - name: TraceID
+          matcherRegex: '"trace_id":\s*"([0-9a-f]{32})"'
+          datasourceUid: tempo
+          url: "$${__value.raw}"
+          urlDisplayLabel: View trace
+
+  - name: Tempo
+    uid: tempo
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+    editable: false
+    jsonData:
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: "-5m"
+        spanEndTimeShift: "5m"
+        # OTel resource attribute service.name == Loki label `service` (Compose service name)
+        tags:
+          - key: service.name
+            value: service
+        filterByTraceID: true
+        filterBySpanID: false
+      tracesToMetrics:
+        datasourceUid: prometheus
+        spanStartTimeShift: "-5m"
+        spanEndTimeShift: "5m"
+        tags:
+          - key: service.name
+            value: service
+        queries:
+          - name: Scoring p95 latency
+            query: 'histogram_quantile(0.95, sum by (le) (rate(wikipulse_scoring_duration_seconds_bucket[5m])))'
+          - name: Model inference p95
+            query: 'histogram_quantile(0.95, sum by (le) (rate(wikipulse_model_inference_seconds_bucket[5m])))'
+      nodeGraph:
+        enabled: true
+      search:
+        hide: false
+      traceQuery:
+        timeShiftEnabled: true
+        spanStartTimeShift: "-10m"
+        spanEndTimeShift: "10m"
+      streamingEnabled:
+        search: true
+
+  - name: Alertmanager
+    uid: alertmanager
+    type: alertmanager
+    access: proxy
+    url: http://alertmanager:9093
+    editable: false
+    jsonData:
+      implementation: prometheus
+      handleGrafanaManagedAlerts: false
