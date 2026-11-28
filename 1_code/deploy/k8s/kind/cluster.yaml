@@ -1,0 +1,38 @@
+# kind v0.33.0 - one control-plane node (also runs workloads).
+#   kind create cluster --config deploy/k8s/kind/cluster.yaml     (scripts/kind_up.sh does this)
+# Each NodePort below is published on the Windows host (Docker Desktop) at the same port number.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: wikipulse
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    extraPortMappings:
+      - containerPort: 30300   # Grafana             -> http://localhost:30300
+        hostPort: 30300
+        protocol: TCP
+      - containerPort: 30080   # Argo CD (HTTP)      -> http://localhost:30080
+        hostPort: 30080
+        protocol: TCP
+      - containerPort: 30443   # Argo CD (HTTPS)
+        hostPort: 30443
+        protocol: TCP
+      - containerPort: 30800   # model-server        -> http://localhost:30800/docs
+        hostPort: 30800
+        protocol: TCP
+      - containerPort: 30090   # Prometheus          -> http://localhost:30090
+        hostPort: 30090
+        protocol: TCP
+      - containerPort: 30903   # Alertmanager        -> http://localhost:30903
+        hostPort: 30903
+        protocol: TCP
+      - containerPort: 30420   # Prefect UI/API      -> http://localhost:30420
+        hostPort: 30420
+        protocol: TCP
+      - containerPort: 30500   # MLflow              -> http://localhost:30500
+        hostPort: 30500
+        protocol: TCP
+# Kafka is not exposed: use `kubectl -n wikipulse exec wikipulse-dual-role-0 -- bin/kafka-*.sh ...`
+networking:
+  ipFamily: ipv4
+  apiServerAddress: 127.0.0.1
