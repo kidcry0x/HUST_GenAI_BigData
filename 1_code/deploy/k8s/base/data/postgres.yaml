@@ -1,0 +1,93 @@
+# PostgreSQL 18 (official image) - one instance, three databases: wikipulse (app), mlflow, prefect.
+# The init script is the same as in Compose (deploy/compose/postgres/init.sql, copied to
+# postgres-init.sql by `python scripts/sync_k8s_assets.py`) and runs only on an empty volume.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels:
+    app.kubernetes.io/name: postgres
+spec:
+  selector:
+    app.kubernetes.io/name: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  labels:
+    app.kubernetes.io/name: postgres
+    app.kubernetes.io/component: database
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: postgres
+        app.kubernetes.io/component: database
+    spec:
+      securityContext:
+        fsGroup: 70            # postgres user of the alpine image
+      containers:
+        - name: postgres
+          image: postgres:18.7-alpine
+          args: ["-c", "max_connections=200", "-c", "shared_buffers=128MB"]
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: wikipulse-secrets, key: POSTGRES_PASSWORD}
+            - name: WIKIPULSE_DB_PASSWORD          # read by init.sql via \getenv
+              valueFrom:
+                secretKeyRef: {name: wikipulse-secrets, key: WIKIPULSE_DB_PASSWORD}
+            - name: GRAFANA_DB_PASSWORD            # read-only role of Grafana (init.sql)
+              valueFrom:
+                secretKeyRef: {name: wikipulse-secrets, key: GRAFANA_DB_PASSWORD}
+          volumeMounts:
+            # Postgres >= 18 keeps PGDATA in /var/lib/postgresql/<major>/docker: mount the parent
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "wikipulse"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 512Mi}
+      volumes:
+        - name: init
+          configMap:
+            name: postgres-init
+            items:
+              - key: postgres-init.sql
+                path: 10-init.sql
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi

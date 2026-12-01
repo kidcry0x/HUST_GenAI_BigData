@@ -1,0 +1,37 @@
+# SeaweedFS 4.57 (official chart seaweedfs/seaweedfs 4.57.0) - namespace `wikipulse`
+#   helm repo add seaweedfs https://seaweedfs.github.io/seaweedfs/helm
+#   helm upgrade --install seaweedfs seaweedfs/seaweedfs --version 4.57.0 \
+#     -n wikipulse -f deploy/k8s/helm-values/seaweedfs.yaml
+# All-in-one pod (master + volume + filer + S3) -> S3 endpoint http://seaweedfs-all-in-one.wikipulse.svc:8333
+# Credentials: Secret `seaweedfs-s3-config` (key seaweedfs_s3_config), created by scripts/kind_up.sh
+# from deploy/compose/seaweedfs/s3.json (same keys as Compose: wikipulse / wikipulse-secret).
+
+master: {enabled: false}
+volume: {enabled: false}
+filer: {enabled: false}
+
+global:
+  seaweedfs:
+    monitoring:
+      enabled: true          # ServiceMonitor for the all-in-one metrics port
+
+allInOne:
+  enabled: true
+  replicas: 1
+  metricsPort: 9327
+  updateStrategy:
+    type: Recreate
+  s3:
+    enabled: true
+    port: 8333
+    enableAuth: true
+    existingConfigSecret: seaweedfs-s3-config
+    createBuckets:
+      - name: wikipulse        # WIKIPULSE_S3_BUCKET (raw/, features/, datasets/, reports/, mlflow/)
+  data:
+    type: persistentVolumeClaim
+    size: 20Gi
+    storageClass: standard
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 768Mi}

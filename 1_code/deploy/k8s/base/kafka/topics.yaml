@@ -1,0 +1,59 @@
+# The four WikiPulse topics (docs/architecture.md section 3). Kubernetes names cannot contain dots,
+# so metadata.name uses dashes and spec.topicName holds the real Kafka topic name.
+# Partition counts match Compose (scripts in docker-compose.yml kafka-init); stream-scorer can scale
+# to at most 6 replicas because wiki.edits.clean has 6 partitions.
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: wiki-edits-raw
+  labels:
+    strimzi.io/cluster: wikipulse
+spec:
+  topicName: wiki.edits.raw
+  partitions: 6
+  replicas: 1
+  config:
+    retention.ms: 604800000      # 7 days
+    cleanup.policy: delete
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: wiki-edits-clean
+  labels:
+    strimzi.io/cluster: wikipulse
+spec:
+  topicName: wiki.edits.clean
+  partitions: 6
+  replicas: 1
+  config:
+    retention.ms: 604800000
+    cleanup.policy: delete
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: wiki-edits-dlq
+  labels:
+    strimzi.io/cluster: wikipulse
+spec:
+  topicName: wiki.edits.dlq
+  partitions: 1
+  replicas: 1
+  config:
+    retention.ms: 604800000
+    cleanup.policy: delete
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: wiki-labels
+  labels:
+    strimzi.io/cluster: wikipulse
+spec:
+  topicName: wiki.labels
+  partitions: 3
+  replicas: 1
+  config:
+    retention.ms: 604800000
+    cleanup.policy: delete

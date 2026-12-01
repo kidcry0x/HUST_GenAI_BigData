@@ -1,0 +1,25 @@
+# Strimzi Cluster Operator 1.3.1 - namespace `strimzi`
+#   helm upgrade --install strimzi strimzi/strimzi-kafka-operator --version 1.3.1 \
+#     -n strimzi --create-namespace -f deploy/k8s/helm-values/strimzi.yaml
+# Strimzi 1.x: KRaft only, KafkaNodePools mandatory, CRDs served as kafka.strimzi.io/v1.
+# Supported Kafka versions of this operator: 4.2.0 - 4.3.1 (we run 4.3.1).
+
+# Only reconcile the WikiPulse namespace (Kafka, KafkaNodePool, KafkaTopic live there).
+watchNamespaces:
+  - wikipulse
+watchAnyNamespace: false
+
+replicas: 1
+logLevel: INFO
+fullReconciliationIntervalMs: 120000
+
+resources:
+  requests: {cpu: 100m, memory: 256Mi}
+  limits: {memory: 384Mi}
+
+# Grafana dashboards shipped by Strimzi (picked up by the kube-prometheus-stack sidecar)
+dashboards:
+  enabled: true
+  label: grafana_dashboard
+  labelValue: "1"
+  namespace: monitoring
