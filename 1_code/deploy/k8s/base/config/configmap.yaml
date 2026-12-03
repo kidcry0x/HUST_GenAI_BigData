@@ -1,0 +1,41 @@
+# Non-secret settings shared by every WikiPulse pod (envFrom). Same variable names as the
+# Compose stack (docker-compose.yml x-app-env); only the hostnames differ.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wikipulse-config
+data:
+  PYTHONUNBUFFERED: "1"
+  WIKIPULSE_WIKIS: "enwiki,viwiki"
+  WIKIPULSE_USER_AGENT: "WikiPulse/0.1 (MLOps course project; https://github.com/kidcry0x/wikipulse_mlops)"
+  # 200/min allowed for a User-Agent with contact info; keep a margin
+  WIKIPULSE_API_REQUESTS_PER_MINUTE: "150"
+  # Strimzi bootstrap service of Kafka cluster `wikipulse` (listener `plain`)
+  WIKIPULSE_KAFKA_BOOTSTRAP: "wikipulse-kafka-bootstrap:9092"
+  WIKIPULSE_REDIS_URL: "redis://redis:6379/0"
+  # SeaweedFS all-in-one (helm-values/seaweedfs.yaml)
+  WIKIPULSE_S3_ENDPOINT: "http://seaweedfs-all-in-one:8333"
+  WIKIPULSE_S3_BUCKET: "wikipulse"
+  AWS_DEFAULT_REGION: "us-east-1"
+  MLFLOW_TRACKING_URI: "http://mlflow:5000"
+  MLFLOW_HTTP_REQUEST_MAX_RETRIES: "3"
+  MLFLOW_HTTP_REQUEST_TIMEOUT: "60"
+  MLFLOW_S3_ENDPOINT_URL: "http://seaweedfs-all-in-one:8333"
+  WIKIPULSE_MODEL_NAME: "wikipulse-revert-risk"
+  WIKIPULSE_MODEL_ALIAS: "champion"
+  WIKIPULSE_MODEL_POLL_SECONDS: "60"
+  WIKIPULSE_MODEL_SERVER_URL: "http://model-server:8000"
+  WIKIPULSE_LABEL_WINDOW_HOURS: "48"
+  # Prefect server chart (helm-values/prefect-server.yaml), same namespace
+  WIKIPULSE_PREFECT_API_URL: "http://prefect-server:4200/api"
+  PREFECT_API_URL: "http://prefect-server:4200/api"
+  WIKIPULSE_PUSHGATEWAY_URL: "http://pushgateway:9091"
+  # Pulse Digest (optional): kind has no GPU, so flow-run pods call the Ollama of the Compose
+  # `llm` profile on the host. Unreachable -> the digest publishes stats only (by design).
+  WIKIPULSE_OLLAMA_URL: "http://host.docker.internal:11434"
+  WIKIPULSE_LLM_MODEL: "qwen3.5:9b"
+  WIKIPULSE_LLM_JUDGE_MODEL: "gemma4:12b"
+  # Tempo (helm-values/tempo.yaml), namespace monitoring
+  WIKIPULSE_OTLP_ENDPOINT: "http://tempo.monitoring.svc.cluster.local:4318"
+  WIKIPULSE_TRACING_ENABLED: "true"
+  WIKIPULSE_LOG_LEVEL: "INFO"

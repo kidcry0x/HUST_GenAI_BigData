@@ -1,0 +1,26 @@
+# KEDA 2.21.1 - namespace `keda`
+#   helm upgrade --install keda kedacore/keda --version 2.21.1 \
+#     -n keda --create-namespace -f deploy/k8s/helm-values/keda.yaml
+# Used by deploy/k8s/base/apps/stream-scorer-scaledobject.yaml (Kafka lag trigger).
+
+resources:
+  operator:
+    requests: {cpu: 50m, memory: 100Mi}
+    limits: {memory: 512Mi}
+  metricServer:
+    requests: {cpu: 50m, memory: 100Mi}
+    limits: {memory: 512Mi}
+  webhooks:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 256Mi}
+
+# Expose KEDA's own metrics (scaler errors, metric values) to Prometheus.
+prometheus:
+  operator:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+  metricServer:
+    enabled: true
+    serviceMonitor:
+      enabled: true

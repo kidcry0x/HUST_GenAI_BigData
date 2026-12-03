@@ -1,0 +1,68 @@
+# stream-scorer: wiki.edits.clean -> features (Redis) -> model-server (fallback LiftWing -> rules) -> Postgres predictions.
+# Replicas are managed by KEDA (stream-scorer-scaledobject.yaml): no `replicas` field here.
+# Liveness = heartbeat check (docs/architecture.md section 13): the main loop touches
+# WIKIPULSE_HEARTBEAT_FILE; if it is older than 60 s the kubelet restarts the container.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stream-scorer
+  labels:
+    app.kubernetes.io/name: stream-scorer
+    app.kubernetes.io/component: serving
+spec:
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: stream-scorer
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: stream-scorer
+        app.kubernetes.io/component: serving
+        wikipulse.io/scrape: "true"
+    spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: app
+          image: wikipulse-app
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "wikipulse.services.stream_scorer"]
+          envFrom:
+            - configMapRef: {name: wikipulse-config}
+            - secretRef: {name: wikipulse-secrets}
+          env:
+            - name: WIKIPULSE_SERVICE_NAME
+              value: stream-scorer
+            - name: WIKIPULSE_METRICS_PORT
+              value: "9105"
+          ports:
+            - name: metrics
+              containerPort: 9105
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            tcpSocket:
+              port: metrics
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["python", "-m", "wikipulse.health", "check", "--max-age", "60"]
+            initialDelaySeconds: 90
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 192Mi}
+            limits: {memory: 384Mi}

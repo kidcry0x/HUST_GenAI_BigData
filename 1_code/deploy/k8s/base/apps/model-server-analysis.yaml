@@ -1,0 +1,64 @@
+# Automated canary analysis for model-server (queried from kube-prometheus-stack's Prometheus).
+# The canary pods are selected by the label rollouts_pod_template_hash, which the
+# PodMonitor copies from the pod label `rollouts-pod-template-hash` (podTargetLabels).
+# Every query ends with `or vector(0)` / NaN guards so "no data yet" is not an error.
+# 3 checks (failure of any -> abort + rollback):
+#   1. 5xx ratio of the canary pods            < 5 %   (same threshold as WikiPulseModelServerErrors)
+#   2. p95 inference latency of the canary pods < 250 ms
+#   3. mean score returned by the canary pods   in [0.005, 0.6] (sanity: a broken model often
+#      returns constant 0 or 1). Measured on the canary pods only (wikipulse_model_score, exported
+#      per pod by model-server): the first version used stream-scorer's stream-level histogram,
+#      which mixes stable and canary traffic - a canary answering 0.95 for everything moved it to
+#      0.15 at 20 % and 0.30 at 50 % weight, inside the range, and was promoted (experiment 6, B6).
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: model-server-canary
+  labels:
+    app.kubernetes.io/name: model-server
+spec:
+  args:
+    - name: canary-hash
+    - name: prometheus-address
+      value: http://kps-prometheus.monitoring.svc.cluster.local:9090
+  metrics:
+    - name: canary-5xx-ratio
+      initialDelay: 1m
+      interval: 1m
+      failureLimit: 2
+      successCondition: result[0] < 0.05
+      provider:
+        prometheus:
+          address: "{{args.prometheus-address}}"
+          query: |
+            (
+              (sum(rate(wikipulse_model_requests_total{job="wikipulse-model-server", rollouts_pod_template_hash="{{args.canary-hash}}", status=~"5.."}[2m])) or vector(0))
+              /
+              sum(rate(wikipulse_model_requests_total{job="wikipulse-model-server", rollouts_pod_template_hash="{{args.canary-hash}}"}[2m]))
+            ) or vector(0)
+    - name: canary-p95-latency
+      initialDelay: 1m
+      interval: 1m
+      failureLimit: 2
+      successCondition: isNaN(result[0]) || result[0] < 0.25
+      provider:
+        prometheus:
+          address: "{{args.prometheus-address}}"
+          query: |
+            histogram_quantile(0.95,
+              sum by (le) (rate(wikipulse_model_inference_seconds_bucket{job="wikipulse-model-server", rollouts_pod_template_hash="{{args.canary-hash}}"}[2m]))
+            ) or vector(0)
+    - name: mean-prediction-score
+      initialDelay: 1m              # per-pod data from the first minute; 2 failures -> abort
+      interval: 1m                  # within the 20 % step (2 min pause in overlays/dev)
+      failureLimit: 1
+      successCondition: isNaN(result[0]) || result[0] == 0 || (result[0] >= 0.005 && result[0] <= 0.6)
+      provider:
+        prometheus:
+          address: "{{args.prometheus-address}}"
+          query: |
+            (
+              sum(rate(wikipulse_model_score_sum{job="wikipulse-model-server", rollouts_pod_template_hash="{{args.canary-hash}}"}[2m]))
+              /
+              sum(rate(wikipulse_model_score_count{job="wikipulse-model-server", rollouts_pod_template_hash="{{args.canary-hash}}"}[2m]))
+            ) or vector(0)

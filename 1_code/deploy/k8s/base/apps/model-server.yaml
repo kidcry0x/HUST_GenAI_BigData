@@ -1,0 +1,109 @@
+# model-server as an Argo Rollouts canary (self-healing, model layer).
+# No service mesh: the split is by replica count. With 5 replicas:
+#   step setWeight 20 -> 1 new pod + 4 old; setWeight 50 -> 3 new + 2 old; 100 -> all new.
+# The Service selects stable AND canary pods, so traffic follows the pod ratio.
+# Background analysis (model-server-analysis.yaml) starts after the first step; if a metric fails
+# the Rollout is aborted and scaled back to the stable ReplicaSet automatically.
+# A canary that never becomes Ready (e.g. model version cannot be loaded) is aborted after
+# progressDeadlineSeconds.
+#   kubectl argo rollouts get rollout model-server -n wikipulse --watch
+#   kubectl argo rollouts promote model-server -n wikipulse      (skip a pause)
+apiVersion: v1
+kind: Service
+metadata:
+  name: model-server
+  labels:
+    app.kubernetes.io/name: model-server
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: model-server
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+      nodePort: 30800            # http://localhost:30800/docs
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: model-server
+  labels:
+    app.kubernetes.io/name: model-server
+    app.kubernetes.io/component: serving
+spec:
+  replicas: 5
+  revisionHistoryLimit: 3
+  progressDeadlineSeconds: 300
+  progressDeadlineAbort: true
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: model-server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: model-server
+        app.kubernetes.io/component: serving
+        wikipulse.io/scrape: "true"
+    spec:
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: app
+          image: wikipulse-app
+          imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "wikipulse.services.model_server:app", "--host", "0.0.0.0", "--port", "8000"]
+          envFrom:
+            - configMapRef: {name: wikipulse-config}
+            - secretRef: {name: wikipulse-secrets}
+          env:
+            - name: WIKIPULSE_SERVICE_NAME
+              value: model-server
+            # Empty = serve the registry alias WIKIPULSE_MODEL_ALIAS (champion). Pinning a version here
+            # (git commit -> Argo CD sync, or scripts/chaos/deploy-bad-model.sh) starts a canary.
+            - name: WIKIPULSE_MODEL_VERSION
+              value: ""
+          ports:
+            - name: http
+              containerPort: 8000
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+            failureThreshold: 24          # up to 2 min to load the model from MLflow
+          readinessProbe:
+            httpGet: {path: /ready, port: http}   # 503 until a model is loaded
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 100m, memory: 192Mi}
+            limits: {memory: 512Mi}
+  strategy:
+    canary:
+      maxSurge: 1
+      maxUnavailable: 0
+      analysis:
+        templates:
+          - templateName: model-server-canary
+        startingStep: 1                  # begin once the first canary pod receives traffic
+        args:
+          - name: canary-hash
+            valueFrom:
+              podTemplateHashValue: Latest
+      steps:
+        - setWeight: 20
+        - pause: {duration: 5m}
+        - setWeight: 50
+        - pause: {duration: 5m}
+        - setWeight: 100

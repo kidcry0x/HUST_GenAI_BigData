@@ -1,0 +1,70 @@
+# retrain-trigger: Alertmanager webhook receiver (POST /alerts) for alerts with action=retrain.
+# Starts the Prefect deployment retrain/auto (6 h cooldown + idempotency key per alert group).
+# Alertmanager reaches it at http://retrain-trigger.wikipulse.svc.cluster.local:8090/alerts
+# (deploy/k8s/base/monitoring/alertmanagerconfig.yaml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: retrain-trigger
+  labels:
+    app.kubernetes.io/name: retrain-trigger
+spec:
+  selector:
+    app.kubernetes.io/name: retrain-trigger
+  ports:
+    - name: http
+      port: 8090
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: retrain-trigger
+  labels:
+    app.kubernetes.io/name: retrain-trigger
+    app.kubernetes.io/component: self-healing
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: retrain-trigger
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: retrain-trigger
+        app.kubernetes.io/component: self-healing
+        wikipulse.io/scrape: "true"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: app
+          image: wikipulse-app
+          imagePullPolicy: IfNotPresent
+          command: ["uvicorn", "wikipulse.services.retrain_trigger:app", "--host", "0.0.0.0", "--port", "8090"]
+          envFrom:
+            - configMapRef: {name: wikipulse-config}
+            - secretRef: {name: wikipulse-secrets}
+          env:
+            - name: WIKIPULSE_SERVICE_NAME
+              value: retrain-trigger
+          ports:
+            - name: http
+              containerPort: 8090
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 20m, memory: 96Mi}
+            limits: {memory: 192Mi}
