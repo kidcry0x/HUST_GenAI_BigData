@@ -1,0 +1,77 @@
+# Kafka on Kubernetes via the Strimzi operator (helm-values/strimzi.yaml).
+# Strimzi 1.x: API kafka.strimzi.io/v1, KRaft only, brokers/controllers defined by KafkaNodePools.
+#   - 1 node with BOTH roles (controller + broker) -> pod `wikipulse-dual-role-0`
+#   - bootstrap Service `wikipulse-kafka-bootstrap:9092` (plain, no TLS, cluster-internal)
+#   - Topic Operator reconciles the KafkaTopic resources in topics.yaml
+#   - Kafka Exporter exposes consumer-group lag (kafka_consumergroup_lag) for alerts + KEDA dashboards
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaNodePool
+metadata:
+  name: dual-role
+  labels:
+    strimzi.io/cluster: wikipulse
+spec:
+  replicas: 1
+  roles:
+    - controller
+    - broker
+  storage:
+    type: jbod
+    volumes:
+      - id: 0
+        type: persistent-claim
+        size: 10Gi
+        deleteClaim: false
+        kraftMetadata: shared
+  resources:
+    requests:
+      cpu: 250m
+      memory: 1Gi
+    limits:
+      memory: 1536Mi
+  jvmOptions:
+    -Xms: 512m
+    -Xmx: 768m
+---
+apiVersion: kafka.strimzi.io/v1
+kind: Kafka
+metadata:
+  name: wikipulse
+spec:
+  kafka:
+    version: 4.3.1
+    listeners:
+      - name: plain
+        port: 9092
+        type: internal
+        tls: false
+    config:
+      # single broker -> replication factor 1 everywhere
+      offsets.topic.replication.factor: 1
+      transaction.state.log.replication.factor: 1
+      transaction.state.log.min.isr: 1
+      default.replication.factor: 1
+      min.insync.replicas: 1
+      auto.create.topics.enable: false
+      log.retention.hours: 168
+    # Strimzi Metrics Reporter -> port tcp-prometheus (9404), scraped by the strimzi PodMonitor
+    metricsConfig:
+      type: strimziMetricsReporter
+      values:
+        allowList:
+          - "kafka_server_brokertopicmetrics_.*"
+          - "kafka_server_replicamanager_.*"
+          - "kafka_controller_kafkacontroller_.*"
+          - "kafka_log_log_size.*"
+          - "kafka_network_requestmetrics_requests_total.*"
+  entityOperator:
+    topicOperator:
+      resources:
+        requests: {cpu: 50m, memory: 192Mi}
+        limits: {memory: 384Mi}
+  kafkaExporter:
+    topicRegex: "wiki\\..*"
+    groupRegex: "validator|stream-scorer|archiver|label-joiner"
+    resources:
+      requests: {cpu: 20m, memory: 64Mi}
+      limits: {memory: 128Mi}

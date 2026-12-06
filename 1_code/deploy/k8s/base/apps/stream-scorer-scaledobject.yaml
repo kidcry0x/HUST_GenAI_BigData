@@ -1,0 +1,42 @@
+# KEDA autoscaling of stream-scorer on Kafka consumer lag (self-healing, infrastructure layer).
+# KEDA creates and drives an HPA: desired replicas ~= total lag / lagThreshold, capped at the
+# partition count of wiki.edits.clean (6) - extra consumers would sit idle.
+#   kubectl -n wikipulse get scaledobject,hpa
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: stream-scorer
+  labels:
+    app.kubernetes.io/name: stream-scorer
+spec:
+  scaleTargetRef:
+    name: stream-scorer          # Deployment in stream-scorer.yaml
+  pollingInterval: 15            # seconds between lag checks
+  cooldownPeriod: 120
+  minReplicaCount: 1
+  maxReplicaCount: 6
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 120
+          policies:
+            - type: Pods
+              value: 1
+              periodSeconds: 60
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+            - type: Pods
+              value: 2
+              periodSeconds: 30
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: wikipulse-kafka-bootstrap.wikipulse.svc:9092
+        consumerGroup: stream-scorer
+        topic: wiki.edits.clean
+        lagThreshold: "50"
+        activationLagThreshold: "0"
+        offsetResetPolicy: earliest       # same as the consumers (wikipulse.kafka.consumer_config)
+        allowIdleConsumers: "false"

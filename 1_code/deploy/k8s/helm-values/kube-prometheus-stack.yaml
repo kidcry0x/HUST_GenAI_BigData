@@ -1,0 +1,262 @@
+# kube-prometheus-stack 96.2.1 (Prometheus Operator v0.95.2) - namespace `monitoring`
+#   helm upgrade --install kps prometheus-community/kube-prometheus-stack --version 96.2.1 \
+#     -n monitoring --create-namespace -f deploy/k8s/helm-values/kube-prometheus-stack.yaml
+# WikiPulse scrape targets, alert rules and dashboards are NOT here: they live with the app in
+# deploy/k8s/base/monitoring (PodMonitor, PrometheusRule, dashboard ConfigMaps) and are picked up
+# because the selectors below match every namespace / every label.
+
+fullnameOverride: kps
+
+crds:
+  enabled: true
+
+# kind binds these control-plane metrics to 127.0.0.1 -> targets would always be down.
+kubeEtcd: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeProxy: {enabled: false}
+
+defaultRules:
+  create: true
+  rules:
+    etcd: false
+    kubeControllerManager: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+    kubeProxy: false
+    windows: false
+
+windowsMonitoring:
+  enabled: false
+
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30090          # kind maps it to http://localhost:30090
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 7d
+    retentionSize: 8GB
+    externalLabels:
+      env: kind
+      project: wikipulse
+    enableFeatures:
+      - exemplar-storage
+    # pick up ServiceMonitors / PodMonitors / PrometheusRules from every namespace, any labels
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    scrapeConfigSelectorNilUsesHelmValues: false
+    resources:
+      requests: {cpu: 200m, memory: 1Gi}
+      limits: {memory: 2Gi}
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: standard
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+
+alertmanager:
+  service:
+    type: NodePort
+    nodePort: 30903
+  alertmanagerSpec:
+    # Secret created by scripts/kind_up.sh from TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID / DISCORD_WEBHOOK_URL;
+    # mounted at /etc/alertmanager/secrets/alertmanager-notify/<key>
+    secrets:
+      - alertmanager-notify
+    # The `action="retrain"` -> retrain-trigger webhook route ships with the app as an
+    # AlertmanagerConfig (deploy/k8s/base/monitoring/alertmanagerconfig.yaml). Strategy None:
+    # our alerts are aggregated (no `namespace` label), so no namespace matcher may be injected.
+    # The operator forces `continue: true` on that route, so retrain alerts ALSO reach the
+    # warning receiver below (humans see that a retrain was triggered).
+    alertmanagerConfigSelector: {}
+    alertmanagerConfigNamespaceSelector: {}
+    alertmanagerConfigMatcherStrategy:
+      type: None
+    resources:
+      requests: {cpu: 20m, memory: 64Mi}
+      limits: {memory: 128Mi}
+  # Same notification routing as deploy/compose/alertmanager/alertmanager.yml (docs/architecture.md section 14).
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: warning
+      group_by: [alertname]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 12h
+      routes:
+        - receiver: "null"
+          matchers: ['alertname=~"Watchdog|InfoInhibitor"']
+        - receiver: critical
+          matchers: ['severity="critical"']
+          group_wait: 10s
+          group_interval: 1m
+          repeat_interval: 1h
+        - receiver: warning
+          matchers: ['severity="warning"']
+          group_wait: 2m
+          group_interval: 30m
+          repeat_interval: 24h
+    inhibit_rules:
+      - source_matchers: ['alertname="WikiPulseServiceDown"']
+        target_matchers: ['alertname!="WikiPulseServiceDown"']
+        equal: [job]
+      - source_matchers: ['alertname="WikiPulseModelServerErrors"']
+        target_matchers: ['alertname="WikiPulseFallbackActive"']
+      - source_matchers: ['alertname="WikiPulseIngestionStalled"']
+        target_matchers: ['alertname=~"WikiPulseNoPositivePredictions|WikiPulseScoringLatencyHigh"']
+      - source_matchers: ['severity="critical"']
+        target_matchers: ['severity=~"warning|info"']
+        equal: [namespace, alertname]
+    receivers:
+      - name: "null"
+      - name: critical
+        telegram_configs:
+          - bot_token_file: /etc/alertmanager/secrets/alertmanager-notify/telegram-bot-token
+            chat_id_file: /etc/alertmanager/secrets/alertmanager-notify/telegram-chat-id
+            parse_mode: HTML
+            send_resolved: true
+            message: |-
+              [{{ .Status | toUpper }}] <b>{{ .CommonLabels.alertname }}</b> ({{ .CommonLabels.severity }})
+              {{ range .Alerts }}- {{ .Annotations.summary }}
+              {{ .Annotations.description }}
+              Runbook: {{ .Annotations.runbook_url }}
+              {{ end }}
+        discord_configs:
+          - webhook_url_file: /etc/alertmanager/secrets/alertmanager-notify/discord-webhook-url
+            send_resolved: true
+            title: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }} ({{ .CommonLabels.severity }})'
+            message: |-
+              {{ range .Alerts }}**{{ .Annotations.summary }}**
+              {{ .Annotations.description }}
+              Runbook: {{ .Annotations.runbook_url }}
+              {{ end }}
+      - name: warning
+        discord_configs:
+          - webhook_url_file: /etc/alertmanager/secrets/alertmanager-notify/discord-webhook-url
+            send_resolved: true
+            title: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }} ({{ .CommonLabels.severity }})'
+            message: |-
+              {{ range .Alerts }}**{{ .Annotations.summary }}**
+              {{ .Annotations.description }}
+              Runbook: {{ .Annotations.runbook_url }}
+              {{ end }}
+    templates:
+      - /etc/alertmanager/config/*.tmpl
+
+grafana:
+  enabled: true
+  envFromSecret: grafana-db             # GRAFANA_DB_PASSWORD for the Postgres datasource
+  admin:
+    existingSecret: grafana-admin       # created by scripts/kind_up.sh (GRAFANA_ADMIN_PASSWORD)
+    userKey: admin-user
+    passwordKey: admin-password
+  service:
+    type: NodePort
+    nodePort: 30300                     # http://localhost:30300
+  persistence:
+    enabled: false
+  resources:
+    requests: {cpu: 50m, memory: 192Mi}
+    limits: {memory: 512Mi}
+  grafana.ini:
+    analytics:
+      reporting_enabled: false
+      check_for_updates: false
+    auth.anonymous:
+      enabled: true
+      org_role: Viewer
+  defaultDashboardsEnabled: true
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
+      folderAnnotation: grafana_folder
+      provider:
+        foldersFromFilesStructure: true
+    datasources:
+      enabled: true
+      defaultDatasourceEnabled: true
+      isDefaultDatasource: true
+      name: Prometheus
+      uid: prometheus                   # same UID as Compose -> dashboards are portable
+      exemplarTraceIdDestinations:
+        datasourceUid: tempo
+        traceIdLabelName: trace_id
+      alertmanager:
+        enabled: true
+        uid: alertmanager
+  additionalDataSources:
+    - name: WikiPulse DB                # read-only role, Pulse Digest dashboard
+      uid: wikipulse-postgres
+      type: grafana-postgresql-datasource
+      access: proxy
+      url: postgres.wikipulse.svc.cluster.local:5432
+      user: grafana_reader
+      jsonData:
+        database: wikipulse
+        sslmode: disable
+        postgresVersion: 1800
+      secureJsonData:
+        password: ${GRAFANA_DB_PASSWORD}
+    - name: Loki
+      uid: loki
+      type: loki
+      access: proxy
+      url: http://loki.monitoring.svc.cluster.local:3100
+      jsonData:
+        maxLines: 1000
+        derivedFields:
+          - name: TraceID
+            matcherRegex: '"trace_id":\s*"([0-9a-f]{32})"'
+            datasourceUid: tempo
+            url: "$${__value.raw}"
+            urlDisplayLabel: View trace
+    - name: Tempo
+      uid: tempo
+      type: tempo
+      access: proxy
+      url: http://tempo.monitoring.svc.cluster.local:3200
+      jsonData:
+        tracesToLogsV2:
+          datasourceUid: loki
+          spanStartTimeShift: "-5m"
+          spanEndTimeShift: "5m"
+          tags:
+            - key: service.name
+              value: service
+          filterByTraceID: true
+        tracesToMetrics:
+          datasourceUid: prometheus
+          tags:
+            - key: service.name
+              value: service
+        serviceMap:
+          datasourceUid: prometheus
+        nodeGraph:
+          enabled: true
+
+kube-state-metrics:
+  resources:
+    requests: {cpu: 10m, memory: 64Mi}
+    limits: {memory: 192Mi}
+
+prometheus-node-exporter:
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 64Mi}
+
+prometheusOperator:
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 256Mi}

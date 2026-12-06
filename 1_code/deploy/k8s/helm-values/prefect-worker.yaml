@@ -1,0 +1,99 @@
+# Prefect Kubernetes worker 3.9.8 (chart prefect/prefect-worker 2026.12.10214655) - namespace `wikipulse`
+#   helm upgrade --install prefect-worker prefect/prefect-worker --version 2026.12.10214655 \
+#     -n wikipulse -f deploy/k8s/helm-values/prefect-worker.yaml
+# Polls work pool `k8s-pool` and starts every flow run (train, bootstrap, drift-check, ...) as a
+# Kubernetes Job in namespace wikipulse, using the WikiPulse app image and its ConfigMap/Secret.
+# The deployments themselves are registered by the flows code (pipelines/, prefect.yaml) with
+# work_pool_name="k8s-pool" - see deploy/k8s/README.md.
+
+worker:
+  apiConfig: selfHostedServer
+  selfHostedServerApiConfig:
+    apiUrl: http://prefect-server.wikipulse.svc.cluster.local:4200/api
+
+  image:
+    repository: prefecthq/prefect
+    prefectTag: 3.9.8-python3.12-kubernetes
+
+  config:
+    workPool: k8s-pool
+    type: kubernetes
+    # create the work pool on first start if it does not exist
+    installPolicy: if-not-present
+    jobNamespace: wikipulse
+    queryInterval: 10
+    # Base job template: every flow-run pod gets the app config + secrets and sane resources.
+    # parallelism/completions under template.spec mirror Prefect's default template: the worker
+    # refuses a template without them ("Job is missing required attributes").
+    # memory_limit 6Gi: the train flow on D1 (1.9 M training rows) peaks at 3.4 GiB and is
+    # OOM-killed at 3Gi; the limit reserves nothing (requests stay 1Gi).
+    baseJobTemplate:
+      configuration: |
+        {
+          "variables": {
+            "type": "object",
+            "properties": {
+              "image": {"type": "string", "title": "Image", "default": "wikipulse-app:dev"},
+              "image_pull_policy": {"type": "string", "title": "Image pull policy", "default": "IfNotPresent"},
+              "namespace": {"type": "string", "title": "Namespace", "default": "wikipulse"},
+              "name": {"type": "string", "title": "Name"},
+              "env": {"type": "object", "title": "Environment variables", "additionalProperties": {"type": "string"}},
+              "labels": {"type": "object", "title": "Labels", "additionalProperties": {"type": "string"}},
+              "command": {"type": "string", "title": "Command"},
+              "memory_limit": {"type": "string", "title": "Memory limit", "default": "6Gi"},
+              "cpu_limit": {"type": "string", "title": "CPU limit", "default": "4"},
+              "finished_job_ttl": {"type": "integer", "title": "Finished job TTL (s)", "default": 3600},
+              "job_watch_timeout_seconds": {"type": ["integer", "null"], "title": "Job watch timeout", "default": null},
+              "pod_watch_timeout_seconds": {"type": "integer", "title": "Pod watch timeout", "default": 300},
+              "stream_output": {"type": "boolean", "title": "Stream output", "default": true}
+            }
+          },
+          "job_configuration": {
+            "command": "{{ command }}",
+            "env": "{{ env }}",
+            "labels": "{{ labels }}",
+            "name": "{{ name }}",
+            "namespace": "{{ namespace }}",
+            "job_manifest": {
+              "apiVersion": "batch/v1",
+              "kind": "Job",
+              "metadata": {"generateName": "{{ name }}-", "labels": "{{ labels }}", "namespace": "{{ namespace }}"},
+              "spec": {
+                "backoffLimit": 0,
+                "ttlSecondsAfterFinished": "{{ finished_job_ttl }}",
+                "template": {
+                  "metadata": {"labels": {"app.kubernetes.io/name": "flows", "app.kubernetes.io/part-of": "wikipulse"}},
+                  "spec": {
+                    "parallelism": 1,
+                    "completions": 1,
+                    "restartPolicy": "Never",
+                    "containers": [
+                      {
+                        "name": "prefect-job",
+                        "image": "{{ image }}",
+                        "imagePullPolicy": "{{ image_pull_policy }}",
+                        "args": "{{ command }}",
+                        "env": "{{ env }}",
+                        "envFrom": [
+                          {"configMapRef": {"name": "wikipulse-config"}},
+                          {"secretRef": {"name": "wikipulse-secrets"}}
+                        ],
+                        "resources": {
+                          "requests": {"cpu": "500m", "memory": "1Gi"},
+                          "limits": {"cpu": "{{ cpu_limit }}", "memory": "{{ memory_limit }}"}
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "job_watch_timeout_seconds": "{{ job_watch_timeout_seconds }}",
+            "pod_watch_timeout_seconds": "{{ pod_watch_timeout_seconds }}",
+            "stream_output": "{{ stream_output }}"
+          }
+        }
+
+  resources:
+    requests: {cpu: 50m, memory: 192Mi}
+    limits: {cpu: 500m, memory: 512Mi}

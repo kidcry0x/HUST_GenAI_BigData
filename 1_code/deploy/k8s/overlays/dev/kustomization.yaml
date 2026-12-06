@@ -1,0 +1,46 @@
+# Overlay `dev` = the local kind cluster. This is the path Argo CD syncs
+# (deploy/k8s/argocd/apps/wikipulse-dev.yaml).
+# The image tags below are rewritten by .github/workflows/cd.yml on every push to main:
+#   kustomize edit set image wikipulse-app=ghcr.io/kidcry0x/wikipulse:<git-sha>
+# For a local image instead of GHCR: scripts/k8s_deploy.sh (IMAGE=wikipulse-app:dev).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- ../../base
+
+images:
+- name: wikipulse-app
+  newName: ghcr.io/kidcry0x/wikipulse
+  newTag: 95e0a07f8e9ba3a83507d4c16da9bd9cc9e7fa1c
+- name: wikipulse-mlflow
+  newName: ghcr.io/kidcry0x/wikipulse-mlflow
+  newTag: 95e0a07f8e9ba3a83507d4c16da9bd9cc9e7fa1c
+
+  # dev: shorter canary pauses so a demo rollout finishes in ~4 minutes
+patches:
+- patch: |-
+    - op: replace
+      path: /spec/strategy/canary/steps/1/pause/duration
+      value: 2m
+    - op: replace
+      path: /spec/strategy/canary/steps/3/pause/duration
+      value: 2m
+  target:
+    group: argoproj.io
+    kind: Rollout
+    name: model-server
+
+# The flow-run image registered in Prefect must be the image that was just deployed:
+# copy the (already rewritten) container image into the env var WIKIPULSE_IMAGE of the hook Job.
+replacements:
+- source:
+    fieldPath: spec.template.spec.containers.[name=register].image
+    kind: Job
+    name: prefect-register-deployments
+  targets:
+  - fieldPaths:
+    - spec.template.spec.containers.[name=register].env.[name=WIKIPULSE_IMAGE].value
+    select:
+      kind: Job
+      name: prefect-register-deployments
