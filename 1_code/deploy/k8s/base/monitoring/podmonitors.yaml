@@ -1,0 +1,75 @@
+# Scrape configuration for the Prometheus of kube-prometheus-stack (Prometheus Operator CRDs).
+# The `job` label is rewritten to the same values as in Compose (wikipulse-<service>), so the
+# alert rules, dashboards and the canary AnalysisTemplate work unchanged in both phases.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: wikipulse-apps
+  labels:
+    app.kubernetes.io/part-of: wikipulse
+spec:
+  selector:
+    matchLabels:
+      wikipulse.io/scrape: "true"
+  # canary pods are told apart by this label (-> rollouts_pod_template_hash)
+  podTargetLabels:
+    - rollouts-pod-template-hash
+  podMetricsEndpoints:
+    # workers: prometheus_client HTTP server on the port named `metrics` (9101-9107)
+    - port: metrics
+      path: /metrics
+      interval: 15s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_pod_label_app_kubernetes_io_name]
+          targetLabel: job
+          replacement: wikipulse-$1
+        - sourceLabels: [__meta_kubernetes_pod_label_app_kubernetes_io_name]
+          targetLabel: service
+    # model-server / retrain-trigger: FastAPI serves /metrics on the port named `http`
+    - port: http
+      path: /metrics
+      interval: 15s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_pod_label_app_kubernetes_io_name]
+          targetLabel: job
+          replacement: wikipulse-$1
+        - sourceLabels: [__meta_kubernetes_pod_label_app_kubernetes_io_name]
+          targetLabel: service
+---
+# Strimzi: Kafka broker metrics (Strimzi Metrics Reporter) and Kafka Exporter (consumer lag).
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: strimzi-kafka
+  labels:
+    app.kubernetes.io/part-of: wikipulse
+spec:
+  selector:
+    matchExpressions:
+      - key: strimzi.io/kind
+        operator: In
+        values: ["Kafka"]
+  podMetricsEndpoints:
+    - port: tcp-prometheus
+      path: /metrics
+      interval: 30s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_pod_label_strimzi_io_name]
+          targetLabel: job
+---
+# Pushgateway: keep the job/instance labels pushed by the flow runs.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: pushgateway
+  labels:
+    app.kubernetes.io/part-of: wikipulse
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pushgateway
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
+      honorLabels: true
