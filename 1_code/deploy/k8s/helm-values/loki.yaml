@@ -1,0 +1,74 @@
+# Grafana Loki 3.7.11 - community chart grafana-community/loki 22.0.1 - namespace `monitoring`
+# (since 2026-03 the OSS Loki chart lives in grafana-community/helm-charts; the grafana/loki chart is for GEL)
+#   helm repo add grafana-community https://grafana-community.github.io/helm-charts
+#   helm upgrade --install loki grafana-community/loki --version 22.0.1 \
+#     -n monitoring -f deploy/k8s/helm-values/loki.yaml
+# Monolithic (single binary), filesystem storage on a PVC. Service: loki.monitoring.svc:3100
+# NOTE: this chart rejects unknown top-level keys (strict values schema).
+
+deploymentMode: Monolithic
+
+loki:
+  auth_enabled: false
+  commonConfig:
+    replication_factor: 1
+  schemaConfig:
+    configs:
+      - from: "2026-01-01"
+        store: tsdb
+        object_store: filesystem
+        schema: v13
+        index:
+          prefix: loki_index_
+          period: 24h
+  storage:
+    type: filesystem
+  limits_config:
+    retention_period: 168h
+    allow_structured_metadata: true
+    volume_enabled: true
+    reject_old_samples: true
+    reject_old_samples_max_age: 168h
+  compactor:
+    retention_enabled: true
+    delete_request_store: filesystem
+  pattern_ingester:
+    enabled: false
+  analytics:
+    reporting_enabled: false
+
+singleBinary:
+  replicas: 1
+  persistence:
+    enabled: true
+    size: 10Gi
+    storageClass: standard
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 1Gi}
+
+# zero out the other deployment modes
+backend: {replicas: 0}
+read: {replicas: 0}
+write: {replicas: 0}
+ingester: {replicas: 0}
+querier: {replicas: 0}
+queryFrontend: {replicas: 0}
+queryScheduler: {replicas: 0}
+distributor: {replicas: 0}
+compactor: {replicas: 0}
+indexGateway: {replicas: 0}
+bloomGateway: {replicas: 0}
+bloomPlanner: {replicas: 0}
+bloomBuilder: {replicas: 0}
+
+# not needed on a single-node lab cluster (saves ~1.5 GB of memcached)
+gateway: {enabled: false}
+chunksCache: {enabled: false}
+resultsCache: {enabled: false}
+lokiCanary: {enabled: false}
+test: {enabled: false}
+
+monitoring:
+  serviceMonitor:
+    enabled: true

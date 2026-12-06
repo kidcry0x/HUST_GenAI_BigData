@@ -1,0 +1,26 @@
+# Grafana Tempo 3.1.2 - community chart grafana-community/tempo 3.2.2 (single binary) - namespace `monitoring`
+# (the grafana/tempo chart is deprecated since 2026-01)
+#   helm upgrade --install tempo grafana-community/tempo --version 3.2.2 \
+#     -n monitoring -f deploy/k8s/helm-values/tempo.yaml
+# Service: tempo.monitoring.svc  (HTTP 3200, OTLP gRPC 4317, OTLP HTTP 4318)
+# Apps export to WIKIPULSE_OTLP_ENDPOINT=http://tempo.monitoring.svc.cluster.local:4318
+
+tempo:
+  reportingEnabled: false
+  streamOverHttpEnabled: true
+  retention: 72h
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    # 512Mi was OOM-killed compacting the blocks of the KEDA replay (~130k spans per block)
+    limits: {memory: 1Gi}
+  liveStore:
+    max_live_traces_bytes: 67108864
+  # receivers: chart defaults = OTLP gRPC 0.0.0.0:4317 + OTLP HTTP 0.0.0.0:4318 (+ Jaeger ports,
+  # which the chart templates require to stay defined)
+
+persistence:
+  enabled: true
+  size: 5Gi
+
+serviceMonitor:
+  enabled: true

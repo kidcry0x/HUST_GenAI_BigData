@@ -1,0 +1,43 @@
+# Prefect server 3.9.8 (chart prefect/prefect-server 2026.12.10214655) - namespace `wikipulse`
+#   helm repo add prefect https://prefecthq.github.io/prefect-helm
+#   helm upgrade --install prefect-server prefect/prefect-server --version 2026.12.10214655 \
+#     -n wikipulse -f deploy/k8s/helm-values/prefect-server.yaml
+# UI/API: http://localhost:30420 (kind port mapping), in-cluster http://prefect-server.wikipulse.svc:4200/api
+#
+# The chart bundles a Bitnami PostgreSQL subchart (enabled by default). The project policy forbids
+# Bitnami images, so it is disabled and Prefect uses database `prefect` on the WikiPulse Postgres
+# StatefulSet (official postgres image, deploy/k8s/base/data/postgres.yaml).
+
+global:
+  prefect:
+    image:
+      repository: prefecthq/prefect
+      prefectTag: 3.9.8-python3.12
+
+postgresql:
+  enabled: false
+
+externalDatabase:
+  # Secret `wikipulse-secrets` (deploy/k8s/base/config/secret.yaml) holds
+  # PREFECT_SERVER_DATABASE_CONNECTION_URL=postgresql+asyncpg://wikipulse:<pw>@postgres:5432/prefect
+  existingSecret: wikipulse-secrets
+  connectionStringSecretKey: PREFECT_SERVER_DATABASE_CONNECTION_URL
+
+server:
+  replicaCount: 1
+  loggingLevel: WARNING
+  uiConfig:
+    # URL the browser uses to reach the API. Relative, so the UI works on localhost:30420 and
+    # through a Tailscale name alike (docs/remote-access.md)
+    prefectUiApiUrl: /api
+  env:
+    - name: PREFECT_SERVER_ANALYTICS_ENABLED
+      value: "false"
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 768Mi}
+
+service:
+  type: NodePort
+  port: 4200
+  nodePort: 30420
