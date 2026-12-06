@@ -1,0 +1,29 @@
+# Alertmanager webhook route: alerts labelled action="retrain" (WikiPulseFeatureDrift,
+# WikiPulseOnlinePerformanceDrop) -> retrain-trigger -> Prefect deployment retrain/auto.
+# Merged by the Prometheus Operator into the Alertmanager of kube-prometheus-stack
+# (helm-values/kube-prometheus-stack.yaml: alertmanagerConfigMatcherStrategy None, so no
+# namespace matcher is added; the operator forces `continue: true`, so the alerts are also
+# notified to humans by the Discord/Telegram receivers).
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: wikipulse-retrain
+  labels:
+    app.kubernetes.io/part-of: wikipulse
+spec:
+  route:
+    receiver: retrain-trigger
+    matchers:
+      - name: action          # matchType defaults to "=" (equality)
+        value: retrain
+    groupBy: ["alertname"]
+    groupWait: 1m
+    groupInterval: 30m
+    repeatInterval: 6h
+  receivers:
+    - name: retrain-trigger
+      webhookConfigs:
+        - url: http://retrain-trigger.wikipulse.svc.cluster.local:8090/alerts
+          sendResolved: false
+          maxAlerts: 20
+          timeout: 10s
