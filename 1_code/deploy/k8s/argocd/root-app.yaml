@@ -1,0 +1,26 @@
+# Argo CD "app of apps": the root Application watches deploy/k8s/argocd/apps and creates every
+# Application it finds there (today: wikipulse-dev). Apply once after Argo CD is installed:
+#   kubectl apply -n argocd -f deploy/k8s/argocd/root-app.yaml
+# Repository: github.com/kidcry0x/wikipulse_mlops (private until shortly before submission, then
+# public). While it is private, Argo CD needs a repository Secret: deploy/k8s/README.md section 6.
+# For a fork, change repoURL here and in apps/*.yaml.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wikipulse-root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/kidcry0x/wikipulse_mlops.git
+    targetRevision: main
+    path: 1_code/deploy/k8s/argocd/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      # selfHeal off on purpose: lets scripts/chaos/deploy-bad-model.sh pause auto-sync of the
+      # child app for an experiment without the root app reverting it immediately
+      selfHeal: false

@@ -1,0 +1,67 @@
+# Argo CD 3.6.6 (chart argo-cd 10.20.9) - namespace `argocd`
+#   helm upgrade --install argocd argo/argo-cd --version 10.20.9 \
+#     -n argocd --create-namespace -f deploy/k8s/helm-values/argo-cd.yaml
+# UI: http://localhost:30080  (user admin, password:
+#   kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d)
+# GitOps entry point: deploy/k8s/argocd/root-app.yaml (app-of-apps).
+
+global:
+  domain: localhost:30080
+
+configs:
+  params:
+    # TLS is terminated nowhere on a local kind cluster: serve plain HTTP on the NodePort.
+    server.insecure: true
+  cm:
+    # poll Git every minute (no webhook from GitHub to a laptop)
+    timeout.reconciliation: 60s
+    admin.enabled: true
+    exec.enabled: false
+
+server:
+  service:
+    type: NodePort
+    nodePortHttp: 30080
+    nodePortHttps: 30443
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 512Mi}
+
+controller:
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 1Gi}
+
+repoServer:
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 512Mi}
+
+applicationSet:
+  replicas: 1
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 256Mi}
+
+redis:
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 256Mi}
+
+# Not needed for a single-user local cluster
+dex:
+  enabled: false
+notifications:
+  enabled: false
