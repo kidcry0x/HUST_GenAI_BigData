@@ -1,0 +1,46 @@
+# WikiPulse application (Kustomize overlay `dev`) - GitOps target of .github/workflows/cd.yml:
+# CD commits a new image tag to deploy/k8s/overlays/dev/kustomization.yaml, Argo CD notices the
+# commit (polling every 60 s) and syncs; model-server then rolls out as a canary (Argo Rollouts).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wikipulse-dev
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/kidcry0x/wikipulse_mlops.git
+    targetRevision: main
+    path: 1_code/deploy/k8s/overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: wikipulse
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+  ignoreDifferences:
+    # local secret values (scripts/k8s_deploy.sh from .env) must not be reverted to the placeholders
+    - kind: Secret
+      name: wikipulse-secrets
+      jsonPointers:
+        - /data
+        - /stringData
+    # replicas of stream-scorer belong to KEDA's HPA
+    - group: apps
+      kind: Deployment
+      name: stream-scorer
+      jsonPointers:
+        - /spec/replicas

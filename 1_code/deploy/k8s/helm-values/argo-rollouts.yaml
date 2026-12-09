@@ -1,0 +1,32 @@
+# Argo Rollouts 1.11.0 (chart argo-rollouts 2.44.0) - namespace `argo-rollouts`
+#   helm upgrade --install argo-rollouts argo/argo-rollouts --version 2.44.0 \
+#     -n argo-rollouts --create-namespace -f deploy/k8s/helm-values/argo-rollouts.yaml
+# model-server is a Rollout (canary 20% -> 50% -> 100%, replica-based split, no service mesh)
+# analysed by the AnalysisTemplate in deploy/k8s/base/apps/model-server-analysis.yaml.
+# CLI (optional): kubectl argo rollouts get rollout model-server -n wikipulse --watch
+
+installCRDs: true
+keepCRDs: true
+
+controller:
+  replicas: 1
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {memory: 256Mi}
+  metrics:
+    enabled: true          # rollout_info, analysis_run_* -> Self-Healing dashboard
+    serviceMonitor:
+      enabled: true
+
+# Web UI, read-only (it is published through the demo gateway, deploy/demo/). NodePort 31000 has no
+# host mapping in kind: the gateway reaches it on the `kind` Docker network. From the host:
+#   kubectl -n argo-rollouts port-forward svc/argo-rollouts-dashboard 3101:3100  -> http://localhost:3101
+dashboard:
+  enabled: true
+  readonly: true
+  service:
+    type: NodePort
+    nodePort: 31000
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 128Mi}
