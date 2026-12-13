@@ -1,0 +1,207 @@
+# WikiPulse demo gateway (Caddy). Every public URL is a Cloudflare quick tunnel that points at one
+# port of this gateway, and every port sits behind the same login (docs/demo.md):
+#   - basic auth: DEMO_USER / DEMO_PASSWORD from .env, or
+#   - the cookie set by a link that carries ?k=<key> (the portal adds it, so one login is enough).
+# MLflow, Prefect, Prometheus, Alertmanager and the scoring API have no login of their own.
+#
+# Env (set by the container command in docker-compose.yml): DEMO_USER, DEMO_PASSWORD_HASH (bcrypt),
+# DEMO_TOKEN (the key), KIND_NODE (the kind node container, reached on the `kind` Docker network).
+#
+# Each site body is one `route`, so its directives run in the order written (the login first).
+{
+	admin off
+	auto_https off
+	persist_config off
+	servers {
+		# Long-lived streams (Prefect websockets, Grafana live, Argo watch) must not be cut.
+		timeouts {
+			read_header 15s
+			idle 5m
+		}
+	}
+}
+
+(common) {
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		Referrer-Policy same-origin
+		-Server
+	}
+	log {
+		output stdout
+		format console
+	}
+}
+
+# Use inside a route, before the handlers.
+(gate) {
+	@login query k={$DEMO_TOKEN}
+	@guest {
+		not header Cookie *wpdemo={$DEMO_TOKEN}*
+		not query k={$DEMO_TOKEN}
+	}
+	basic_auth @guest bcrypt "WikiPulse demo" {
+		{$DEMO_USER} {$DEMO_PASSWORD_HASH}
+	}
+	# A link with the key sets the cookie, then drops `k` from the URL (other parameters stay).
+	route @login {
+		header Set-Cookie "wpdemo={$DEMO_TOKEN}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax"
+		uri query -k
+		redir {uri} 302
+	}
+	# The upstreams must never see the demo login (Grafana would read it as a failed user login).
+	request_header -Authorization
+}
+
+# Public hostname of one tunnel, read from its metrics server (portal only).
+(quicktunnel) {
+	handle /qt/{args[0]} {
+		rewrite * /quicktunnel
+		reverse_proxy tunnel-{args[0]}:20241
+	}
+}
+
+# Health of one service, as seen from the gateway (portal only).
+(health) {
+	handle /health/{args[0]} {
+		rewrite * {args[2]}
+		reverse_proxy {args[1]}
+	}
+}
+
+# Container healthcheck (no login, local only: no tunnel points here).
+:8079 {
+	respond /healthz "ok" 200
+}
+
+# ------------------------------------------------------------------ portal (start page)
+:8080 {
+	import common
+	route {
+		import gate
+
+		import quicktunnel grafana
+		import quicktunnel mlflow
+		import quicktunnel prefect
+		import quicktunnel prometheus
+		import quicktunnel alertmanager
+		import quicktunnel api
+		import quicktunnel k8s-grafana
+		import quicktunnel k8s-rollouts
+		import quicktunnel portal
+
+		import health grafana grafana:3000 /api/health
+		import health mlflow mlflow:5000 /health
+		import health prefect prefect:4200 /api/health
+		import health prometheus prometheus:9090 /-/ready
+		import health alertmanager alertmanager:9093 /-/ready
+		import health api model-server:8000 /ready
+		import health k8s-grafana {$KIND_NODE}:30300 /api/health
+		import health k8s-rollouts {$KIND_NODE}:31000 /rollouts/
+		import health k8s-api {$KIND_NODE}:30800 /ready
+
+		# Live numbers for the portal: instant PromQL queries on both Prometheus servers.
+		handle /prom/query {
+			rewrite * /api/v1/query
+			reverse_proxy prometheus:9090
+		}
+		handle /k8s-prom/query {
+			rewrite * /api/v1/query
+			reverse_proxy {$KIND_NODE}:30090
+		}
+
+		# Only these two files of 3_report/ and 4_slides/ are served.
+		handle /bao-cao.pdf {
+			rewrite * /report/BaoCao.pdf
+			file_server {
+				root /srv/docs
+			}
+		}
+		handle /slide.pdf {
+			rewrite * /slides/WikiPulse_slides.pdf
+			file_server {
+				root /srv/docs
+			}
+		}
+
+		handle {
+			root * /etc/caddy/portal
+			rewrite * /index.html
+			templates
+			file_server
+		}
+	}
+}
+
+# ------------------------------------------------------------------ Compose (phase 1)
+:8081 {
+	import common
+	route {
+		import gate
+		reverse_proxy grafana:3000
+	}
+}
+
+:8082 {
+	import common
+	route {
+		import gate
+		# MLflow accepts only the hosts and origins it knows (DNS-rebinding guard): present the
+		# request as a local one. The gate above is the access control.
+		reverse_proxy mlflow:5000 {
+			header_up Host localhost:5000
+			header_up Origin http://localhost:5000
+		}
+	}
+}
+
+:8083 {
+	import common
+	route {
+		import gate
+		reverse_proxy prefect:4200
+	}
+}
+
+:8084 {
+	import common
+	route {
+		import gate
+		reverse_proxy prometheus:9090
+	}
+}
+
+:8085 {
+	import common
+	route {
+		import gate
+		reverse_proxy alertmanager:9093
+	}
+}
+
+:8086 {
+	import common
+	route {
+		import gate
+		redir / /docs 302
+		reverse_proxy model-server:8000
+	}
+}
+
+# ------------------------------------------------------------------ kind cluster (phase 2)
+:8091 {
+	import common
+	route {
+		import gate
+		reverse_proxy {$KIND_NODE}:30300
+	}
+}
+
+:8092 {
+	import common
+	route {
+		import gate
+		redir / /rollouts/ 302
+		reverse_proxy {$KIND_NODE}:31000
+	}
+}

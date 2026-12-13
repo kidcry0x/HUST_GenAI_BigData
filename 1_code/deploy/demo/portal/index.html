@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>WikiPulse · Demo trực tiếp</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #1c2330; --muted: #5d6675; --line: #e3e6eb;
+    --accent: #2f5bd3; --good: #1f8a4c; --bad: #c2372b; --wait: #a0a7b3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #11151c; --card: #1a2029; --ink: #e8ebf0; --muted: #9aa3b2; --line: #2a313d;
+            --accent: #7b9cff; --good: #46c37b; --bad: #ff6b5e; --wait: #6b7380; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 18px 48px; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: -0.01em; }
+  header p { margin: 6px 0 0; color: var(--muted); }
+  h2 { font-size: 17px; margin: 30px 0 4px; }
+  .note { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .kpi .v { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .kpi .l { color: var(--muted); font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card h3 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .card h3 a { color: var(--ink); text-decoration: none; }
+  .card h3 a:hover { color: var(--accent); }
+  .card p { margin: 4px 0 8px; color: var(--muted); font-size: 14px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--wait); flex: none; }
+  .dot.up { background: var(--good); } .dot.down { background: var(--bad); }
+  .state { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: auto; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .links a { font-size: 13px; color: var(--accent); text-decoration: none; border: 1px solid var(--line);
+             border-radius: 999px; padding: 2px 10px; }
+  .links a:hover { border-color: var(--accent); }
+  .host { font: 12px ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--muted); word-break: break-all; }
+  footer { margin-top: 34px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+  code { font: 13px ui-monospace, "Cascadia Mono", Consolas, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>WikiPulse · Demo trực tiếp</h1>
+    <p>Phát hiện phá hoại Wikipedia theo thời gian thực, có tự phục hồi. Mọi số trên trang đọc trực tiếp từ
+       Prometheus, làm mới mỗi 15 giây. <span id="updated"></span></p>
+  </header>
+
+  <h2>Tài liệu</h2>
+  <div class="links" style="margin-top:8px">
+    <a href="/bao-cao.pdf" target="_blank" rel="noopener">Báo cáo (PDF)</a>
+    <a href="/slide.pdf" target="_blank" rel="noopener">Slide (PDF)</a>
+  </div>
+
+  <h2>Giai đoạn 1 · Docker Compose</h2>
+  <p class="note">Luồng EventStreams thật của enwiki và viwiki, chấm điểm từng edit bằng mô hình champion.</p>
+  <div class="kpis" id="kpi-compose"></div>
+  <div class="grid" id="svc-compose" style="margin-top:12px"></div>
+
+  <h2>Giai đoạn 2 · Kubernetes (kind)</h2>
+  <p class="note">Cụm một node chạy song song, với Strimzi Kafka, KEDA, Argo Rollouts và kube-prometheus-stack.</p>
+  <div class="kpis" id="kpi-k8s"></div>
+  <div class="grid" id="svc-k8s" style="margin-top:12px"></div>
+
+  <footer>
+    Mỗi dịch vụ có một địa chỉ <code>*.trycloudflare.com</code> riêng, tất cả sau cùng một lần đăng nhập. Link trên
+    trang này đã kèm khóa nên mở thẳng được. Địa chỉ đổi mỗi khi máy hoặc Docker khởi động lại; trang này luôn hiện
+    địa chỉ đang dùng.
+  </footer>
+</main>
+
+<script>
+const TOKEN = "{{env "DEMO_TOKEN"}}";
+
+const SERVICES = {
+  compose: [
+    { id: "grafana", name: "Grafana", desc: "Dashboard giám sát: phục vụ mô hình, dữ liệu, ML monitoring, tự phục hồi.",
+      links: [["Serving & SLO", "/d/wikipulse-model-serving"], ["Ingestion", "/d/wikipulse-ingestion"],
+              ["ML monitoring", "/d/wikipulse-ml-monitoring"], ["Tự phục hồi", "/d/wikipulse-self-healing"],
+              ["Pulse Digest", "/d/wikipulse-pulse-digest"]] },
+    { id: "mlflow", name: "MLflow", desc: "Thí nghiệm huấn luyện, Model Registry và alias champion.",
+      links: [["Model Registry", "/#/models/wikipulse-revert-risk"], ["Thí nghiệm", "/#/experiments"]] },
+    { id: "prefect", name: "Prefect", desc: "Flow train, retrain, drift, digest và lịch chạy.",
+      links: [["Lần chạy", "/runs"], ["Deployment", "/deployments"]] },
+    { id: "prometheus", name: "Prometheus", desc: "Metric và luật cảnh báo của pipeline.",
+      links: [["Cảnh báo", "/alerts"], ["Target", "/targets"], ["Truy vấn", "/query"]] },
+    { id: "alertmanager", name: "Alertmanager", desc: "Cảnh báo đang bật và silence.",
+      links: [["Cảnh báo", "/#/alerts"]] },
+    { id: "api", name: "API chấm điểm", desc: "model-server (FastAPI): POST /score, /ready, /metrics.",
+      links: [["Swagger", "/docs"], ["/ready", "/ready"]] },
+  ],
+  k8s: [
+    { id: "k8s-grafana", name: "Grafana của cụm", desc: "Dashboard WikiPulse và Kubernetes (pod, tài nguyên, Kafka).",
+      links: [["Tự phục hồi", "/d/wikipulse-self-healing"], ["Serving & SLO", "/d/wikipulse-model-serving"],
+              ["Pod (wikipulse)", "/d/85a562078cdf77779eaa1add43ccec1e?var-namespace=wikipulse"],
+              ["Strimzi Kafka", "/d/7ddce8bf9ea7ddb5"]] },
+    { id: "k8s-rollouts", name: "Argo Rollouts", desc: "Canary của model-server: các bước 20%, 50%, 100% (chỉ xem).",
+      links: [["model-server", "/rollouts/rollout/wikipulse/model-server"], ["Tất cả rollout", "/rollouts/"]] },
+  ],
+};
+
+const COMPOSE_KPIS = [
+  ["Edit được chấm / phút", "sum(rate(wikipulse_scored_total[5m]))*60", v => v.toFixed(0)],
+  ["Chấm bằng mô hình", 'sum(rate(wikipulse_scored_total{source="model"}[5m])) / sum(rate(wikipulse_scored_total[5m]))', v => (100 * v).toFixed(1) + " %"],
+  ["Champion", "max(wikipulse_model_info)", null, "model_version"],
+  ["model-server p95", "histogram_quantile(0.95, sum by (le) (rate(wikipulse_scoring_duration_seconds_bucket[5m])))", v => (1000 * v).toFixed(0) + " ms"],
+  ["Nhãn đã ghép / 24 giờ", "sum(increase(wikipulse_labels_joined_total[24h]))", v => v.toFixed(0)],
+  ["Cảnh báo đang bật", 'count(ALERTS{alertstate="firing"}) or vector(0)', v => v.toFixed(0)],
+];
+const K8S_KPIS = [
+  ["Edit được chấm / phút", "sum(rate(wikipulse_scored_total[5m]))*60", v => v.toFixed(0)],
+  ["Pod Ready (wikipulse)", 'sum(kube_pod_status_ready{namespace="wikipulse",condition="true"})', v => v.toFixed(0)],
+  ["stream-scorer (KEDA)", 'max(kube_deployment_status_replicas_available{namespace="wikipulse",deployment="stream-scorer"})', v => v.toFixed(0) + " pod"],
+  ["model-server (Rollout)", 'sum(kube_pod_status_ready{namespace="wikipulse",pod=~"model-server-.*",condition="true"})', v => v.toFixed(0) + " pod"],
+  ["Champion", "max(wikipulse_model_info)", null, "model_version"],
+];
+
+const hosts = {};
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  for (const k of kids) e.append(k);
+  return e;
+}
+
+function publicUrl(id, path) {
+  const host = hosts[id];
+  if (!host) return null;
+  const url = new URL(path, "https://" + host);
+  url.searchParams.set("k", TOKEN);
+  return url.toString();
+}
+
+function renderServices(group) {
+  const box = document.getElementById("svc-" + group);
+  box.replaceChildren();
+  for (const s of SERVICES[group]) {
+    const first = publicUrl(s.id, s.links[0][1]);
+    const title = first ? el("a", { href: first, target: "_blank", rel: "noopener" }, s.name) : s.name;
+    const dot = el("span", { class: "dot", id: "dot-" + s.id });
+    const state = el("span", { class: "state", id: "state-" + s.id }, "đang kiểm tra");
+    const links = el("div", { class: "links" });
+    for (const [label, path] of s.links) {
+      const u = publicUrl(s.id, path);
+      links.append(u ? el("a", { href: u, target: "_blank", rel: "noopener" }, label)
+                     : el("span", { class: "host" }, label + ": tunnel đang khởi tạo"));
+    }
+    box.append(el("div", { class: "card" },
+      el("h3", {}, dot, title, state),
+      el("p", {}, s.desc),
+      links,
+      el("div", { class: "host", style: "margin-top:8px" }, hosts[s.id] ? "https://" + hosts[s.id] : "")));
+  }
+}
+
+async function loadHosts() {
+  const ids = [...SERVICES.compose, ...SERVICES.k8s].map(s => s.id);
+  await Promise.all(ids.map(async id => {
+    try {
+      const r = await fetch("/qt/" + id, { cache: "no-store" });
+      if (r.ok) hosts[id] = (await r.json()).hostname || "";
+    } catch (e) { /* the tunnel is still starting */ }
+  }));
+  renderServices("compose");
+  renderServices("k8s");
+}
+
+async function checkHealth() {
+  const ids = [...SERVICES.compose, ...SERVICES.k8s].map(s => s.id);
+  await Promise.all(ids.map(async id => {
+    let ok = false;
+    try { ok = (await fetch("/health/" + id, { cache: "no-store" })).ok; } catch (e) { ok = false; }
+    const dot = document.getElementById("dot-" + id), st = document.getElementById("state-" + id);
+    if (dot) dot.className = "dot " + (ok ? "up" : "down");
+    if (st) st.textContent = ok ? "đang chạy" : "không phản hồi";
+  }));
+}
+
+async function promValue(base, query, label) {
+  const r = await fetch(base + "?query=" + encodeURIComponent(query), { cache: "no-store" });
+  if (!r.ok) return null;
+  const res = (await r.json()).data.result;
+  if (!res.length) return null;
+  return label ? res[0].metric[label] ?? null : Number(res[0].value[1]);
+}
+
+async function renderKpis(boxId, base, kpis) {
+  const box = document.getElementById(boxId);
+  const tiles = await Promise.all(kpis.map(async ([name, q, fmt, label]) => {
+    let text = "–";
+    try {
+      if (label) {
+        const r = await fetch(base + "?query=" + encodeURIComponent("wikipulse_model_info"), { cache: "no-store" });
+        const res = r.ok ? (await r.json()).data.result : [];
+        const versions = [...new Set(res.map(x => x.metric.model_version).filter(Boolean))];
+        if (versions.length) text = "v" + versions.join(", v");
+      } else {
+        const v = await promValue(base, q);
+        if (v !== null && Number.isFinite(v)) text = fmt(v);
+      }
+    } catch (e) { text = "–"; }
+    return el("div", { class: "kpi" }, el("div", { class: "v" }, text), el("div", { class: "l" }, name));
+  }));
+  box.replaceChildren(...tiles);
+}
+
+async function tick() {
+  await Promise.all([
+    renderKpis("kpi-compose", "/prom/query", COMPOSE_KPIS),
+    renderKpis("kpi-k8s", "/k8s-prom/query", K8S_KPIS),
+    checkHealth(),
+  ]);
+  document.getElementById("updated").textContent = "Cập nhật lúc " + new Date().toLocaleTimeString("vi-VN") + ".";
+}
+
+(async () => {
+  await loadHosts();
+  await tick();
+  setInterval(tick, 15000);
+  setInterval(async () => { await loadHosts(); await checkHealth(); }, 60000);
+})();
+</script>
+</body>
+</html>
