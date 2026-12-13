@@ -1,0 +1,93 @@
+# Demo trực tiếp qua Internet
+
+Mục tiêu: mở Grafana, MLflow, Prefect, Prometheus, Alertmanager, API chấm điểm và Argo Rollouts của máy chạy
+WikiPulse từ bất kỳ đâu (điện thoại, laptop khác), không cần cài gì trên thiết bị xem, không mở cổng nào
+trên router.
+
+## Cách hoạt động
+
+```
+trình duyệt ──https──> Cloudflare ──tunnel ra ngoài──> cloudflared (1 container / UI)
+                                                         │
+                                                         ▼
+                                       demo-gateway (Caddy): đăng nhập chung
+                                         │                         │
+                      mạng Docker `wikipulse` (Compose)    mạng Docker `kind` (NodePort của cụm)
+```
+
+- **Cloudflare quick tunnel** (`cloudflare/cloudflared`): mỗi container mở một kết nối *ra ngoài* tới
+  Cloudflare và nhận một địa chỉ `https://<bốn-từ>.trycloudflare.com`. Không cần tài khoản, không mở cổng.
+  Mỗi UI có một tunnel riêng, vì MLflow, Prefect, Grafana... đều muốn nằm ở gốc `/` của tên miền.
+- **demo-gateway** (`caddy`): mỗi tunnel trỏ vào một cổng của gateway, và mọi cổng đều qua cùng một lớp
+  đăng nhập. MLflow, Prefect, Prometheus, Alertmanager và API chấm điểm **không có đăng nhập riêng**, nên
+  lớp này là bắt buộc trước khi đưa ra Internet. Dashboard Argo Rollouts được cài ở chế độ chỉ xem.
+- **Portal**: trang đầu liệt kê địa chỉ hiện tại của từng UI, tình trạng từng dịch vụ và vài số đo sống
+  (đọc từ Prometheus), kèm báo cáo và slide dạng PDF.
+- **demo-announce**: mỗi khi địa chỉ portal đổi, gửi link mới vào Telegram (cần bot token hợp lệ trong `.env`).
+
+Đăng nhập có hai cách, cùng một quyền:
+
+1. tên và mật khẩu `DEMO_USER` / `DEMO_PASSWORD` trong `.env` (trình duyệt hỏi một lần cho mỗi địa chỉ);
+2. link có `?k=<khóa>`: gateway đặt cookie (30 ngày) rồi bỏ `k` khỏi URL. Portal gắn sẵn khóa vào mọi link,
+   nên chỉ cần mở portal bằng link có khóa là bấm được hết. Khóa suy ra từ mật khẩu (SHA-256), đổi mật khẩu
+   là khóa cũ hết hiệu lực.
+
+## Chạy
+
+Các lệnh chạy từ thư mục `1_code/`:
+
+```bash
+bash scripts/demo.sh up      # lần đầu: tạo mật khẩu trong .env, bật gateway + 9 tunnel, in link
+bash scripts/demo.sh urls    # in lại link hiện tại (portal có khóa, mật khẩu, địa chỉ từng UI)
+bash scripts/demo.sh down    # tắt phần demo; stack vẫn chạy
+```
+
+Hoặc `make demo-up`, `make demo-urls`, `make demo-down`. Cần stack Compose và cụm kind đang chạy (gateway nối
+vào mạng Docker `kind` để tới NodePort của cụm). Portal cũng mở được trên máy tại <http://127.0.0.1:18080>.
+
+| UI | Nguồn | Ghi chú |
+|---|---|---|
+| Portal | gateway `:8080` | link, tình trạng, số đo sống, PDF báo cáo và slide |
+| Grafana | Compose `grafana:3000` | 5 dashboard WikiPulse; đăng nhập admin trong Grafana nếu cần Explore (log, trace) |
+| MLflow | Compose `mlflow:5000` | gateway đặt `Host`/`Origin` là localhost cho lớp bảo vệ DNS-rebinding của MLflow |
+| Prefect | Compose `prefect:4200` | |
+| Prometheus, Alertmanager | Compose | |
+| API chấm điểm | Compose `model-server:8000` | `/` chuyển tới Swagger `/docs` |
+| Grafana của cụm | kind NodePort 30300 | dashboard WikiPulse + Kubernetes + Strimzi |
+| Argo Rollouts | kind NodePort 31000 | chỉ xem (`dashboard.readonly`), rollout `wikipulse/model-server` |
+
+Argo CD không được đưa ra: repo GitHub đang private nên Argo CD chưa có Application nào để xem.
+
+## Dừng, tạm dừng, khởi động lại
+
+Mọi container (Compose, tunnel, gateway) có `restart: unless-stopped`; node của cụm kind được đặt cùng
+chính sách bởi `scripts/kind_up.sh` (kind mặc định là `on-failure:1`). Docker Desktop bật cùng Windows
+(*Start Docker Desktop when you sign in*). Đã thử ngày 15/12/2026:
+
+| Tình huống | Kết quả |
+|---|---|
+| `docker pause` cả 37 container trong 2 phút rồi `unpause` | địa chỉ tunnel **giữ nguyên**, portal trả 200 sau 45 s; hai pipeline chấm điểm lại ngay, không pod nào khởi động lại |
+| Khởi động lại Docker Desktop (giống khởi động lại máy) | 37/37 container tự chạy lại sau ~1,5 phút; node kind `Ready`, 51 pod `Running` sau ~5 phút; cả Compose lẫn cụm chấm ~149 edit trong 2 phút đầu; tunnel nhận **địa chỉ mới**, portal tự hiện địa chỉ mới |
+
+Giới hạn của quick tunnel:
+
+- **Địa chỉ đổi** mỗi khi container tunnel khởi động lại (khởi động lại máy, Docker, `docker restart`). Lấy
+  địa chỉ mới bằng `bash scripts/demo.sh urls`, hoặc qua Telegram nếu bot hoạt động. Muốn địa chỉ cố định
+  thì cần tài khoản Cloudflare có tên miền riêng (named tunnel) hoặc Tailscale Funnel (`docs/remote-access.md`).
+- Máy phải bật và đã đăng nhập Windows (Docker Desktop chỉ chạy sau khi đăng nhập), và không được ngủ.
+- Quick tunnel dành cho thử nghiệm: không có SLA, tối đa 200 request đồng thời mỗi tunnel.
+
+## Gỡ bỏ sau môn học
+
+```bash
+bash scripts/nuke.sh        # hoặc make nuke; hỏi lại trước khi xóa
+```
+
+Script xóa mọi thứ WikiPulse đưa vào Docker: container của mọi profile (kể cả demo), volume (Kafka, Postgres,
+SeaweedFS, Prometheus, Grafana, model Ollama...), image đã dùng, các tag `wikipulse-*`, cụm kind cùng mạng
+`kind` và image node. Nó không prune toàn cục nên không đụng tới project Docker khác. Sau đó:
+
+1. xóa thư mục project (chứa `.conda/`, `1_code/.tools/`, `1_code/.cache/`, `1_code/.env`; không có gì cài ở ổ C);
+2. trong `C:\Users\<bạn>\.wslconfig`, bỏ các dòng `memory`/`swap` thêm cho project, chạy `wsl --shutdown`
+   rồi xóa `E:\Docker\wsl-swap.vhdx`;
+3. tùy chọn: Docker Desktop → Troubleshoot → *Clean / Purge data* để trả dung lượng ổ đĩa.
