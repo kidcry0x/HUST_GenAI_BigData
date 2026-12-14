@@ -1,0 +1,30 @@
+{
+  "champion_version": "1",
+  "tracking_uri": "http://localhost:30500",
+  "faults": {
+    "B1": {
+      "label": "điểm hằng số",
+      "version": "2"
+    },
+    "B2": {
+      "label": "nhãn xáo trộn",
+      "version": "3"
+    },
+    "B3": {
+      "label": "chậm +10 ms",
+      "version": "4"
+    },
+    "B4": {
+      "label": "chậm +300 ms",
+      "version": "5"
+    },
+    "B5": {
+      "label": "lỗi mọi lần gọi",
+      "version": "6"
+    },
+    "B6": {
+      "label": "điểm hằng số 0,95",
+      "version": "7"
+    }
+  }
+}

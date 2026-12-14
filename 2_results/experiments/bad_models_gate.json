@@ -1,0 +1,62 @@
+{
+  "dataset_id": "b71fcd8d718bcea3",
+  "champion_version": "4",
+  "champion_pr_auc": 0.3736012957655139,
+  "baseline_pr_auc": 0.2570479229287752,
+  "base_rate": 0.061196683343186675,
+  "rows": [
+    {
+      "model": "B0 LightGBM tốt (đối chứng)",
+      "pr_auc": 0.3736012957655139,
+      "brier": 0.04658586902878615,
+      "latency_p95_ms_per_row": 0.6457249968661926,
+      "behavioral_passed": true,
+      "behavioral_failed": [],
+      "gate_passed": true,
+      "reasons": []
+    },
+    {
+      "model": "B1 điểm hằng số",
+      "pr_auc": 0.061196683343186675,
+      "brier": 0.057454016353277196,
+      "latency_p95_ms_per_row": 0.16220499819610268,
+      "behavioral_passed": true,
+      "behavioral_failed": [],
+      "gate_passed": false,
+      "reasons": [
+        "pr_auc 0.0612 < champion 0.3736 + 0.0",
+        "brier 0.0575 not better than a constant predictor (0.0575): scores are miscalibrated"
+      ]
+    },
+    {
+      "model": "B2 nhãn xáo trộn",
+      "pr_auc": 0.06334459913936391,
+      "brier": 0.05746261473734578,
+      "latency_p95_ms_per_row": 0.8304449882416518,
+      "behavioral_passed": false,
+      "behavioral_failed": [
+        "mft_unregistered_page_blanking",
+        "dir_more_removed_bytes_not_lower",
+        "dir_unregistered_ge_registered"
+      ],
+      "gate_passed": false,
+      "reasons": [
+        "pr_auc 0.0633 < champion 0.3736 + 0.0",
+        "behavioral tests failed",
+        "brier 0.0575 not better than a constant predictor (0.0575): scores are miscalibrated"
+      ]
+    },
+    {
+      "model": "B3 chậm (+10 ms/lần gọi)",
+      "pr_auc": 0.3736012957655139,
+      "brier": 0.04658586902878615,
+      "latency_p95_ms_per_row": 11.717060000955826,
+      "behavioral_passed": true,
+      "behavioral_failed": [],
+      "gate_passed": false,
+      "reasons": [
+        "latency_p95_ms_per_row 11.717 >= 5.0"
+      ]
+    }
+  ]
+}

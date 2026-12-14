@@ -1,0 +1,490 @@
+{
+  "dataset_id": "b71fcd8d718bcea3",
+  "manifest": {
+    "dataset_id": "b71fcd8d718bcea3",
+    "source": "rc_api",
+    "created_at": "2026-12-14T13:38:35.531335+00:00",
+    "feature_set_version": "v1",
+    "feature_columns": [
+      "bytes_delta",
+      "abs_bytes_delta",
+      "log_abs_bytes_delta",
+      "rel_bytes_delta",
+      "len_new",
+      "is_new_page",
+      "is_minor",
+      "is_anonymous",
+      "is_temp_account",
+      "comment_length",
+      "comment_is_empty",
+      "comment_is_section_edit",
+      "comment_has_revert_keyword",
+      "hour_utc",
+      "day_of_week",
+      "wiki_code",
+      "user_edits_1h",
+      "user_edits_24h",
+      "page_edits_1h",
+      "page_edits_24h",
+      "page_distinct_users_24h",
+      "secs_since_user_last_edit",
+      "secs_since_page_last_edit"
+    ],
+    "rows": {
+      "train": 1887680,
+      "valid": 471921
+    },
+    "positives": {
+      "train": 118424,
+      "valid": 28880
+    },
+    "time_range": {
+      "train": [
+        "2026-11-15T13:46:47+00:00",
+        "2026-12-07T00:03:47+00:00"
+      ],
+      "valid": [
+        "2026-12-06T11:53:14+00:00",
+        "2026-12-12T12:46:47+00:00"
+      ]
+    },
+    "per_wiki": {
+      "enwiki": {
+        "train": {
+          "rows": 1858362,
+          "positives": 117307,
+          "time_range": [
+            "2026-11-15T13:46:47+00:00",
+            "2026-12-07T00:03:47+00:00"
+          ]
+        },
+        "valid": {
+          "rows": 464591,
+          "positives": 28647,
+          "time_range": [
+            "2026-12-07T00:03:48+00:00",
+            "2026-12-12T12:46:47+00:00"
+          ]
+        }
+      },
+      "viwiki": {
+        "train": {
+          "rows": 29318,
+          "positives": 1117,
+          "time_range": [
+            "2026-11-15T13:47:28+00:00",
+            "2026-12-06T11:51:38+00:00"
+          ]
+        },
+        "valid": {
+          "rows": 7330,
+          "positives": 233,
+          "time_range": [
+            "2026-12-06T11:53:14+00:00",
+            "2026-12-12T12:46:38+00:00"
+          ]
+        }
+      }
+    },
+    "wikis": [
+      "enwiki",
+      "viwiki"
+    ],
+    "warmup_hours": 1.0,
+    "valid_fraction": 0.2,
+    "label_definition": "rc_api: mw-reverted tag present at fetch time (edits older than 48 h)",
+    "days": 27.0,
+    "fetched_at": "2026-12-14T12:46:47.876555+00:00",
+    "fetch": {
+      "workers": 8,
+      "rate_per_minute": 150.0
+    }
+  },
+  "seeds": [
+    42,
+    7,
+    13,
+    21,
+    99
+  ],
+  "valid_slices": {
+    "wiki": {
+      "enwiki": {
+        "rows": 464591,
+        "positives": 28647
+      },
+      "viwiki": {
+        "rows": 7330,
+        "positives": 233
+      }
+    },
+    "user_kind": {
+      "registered": {
+        "rows": 412426,
+        "positives": 14041
+      },
+      "temporary": {
+        "rows": 59495,
+        "positives": 14839
+      }
+    }
+  },
+  "m0": {
+    "pr_auc": 0.18509497603481095,
+    "roc_auc": 0.7289600229888743,
+    "precision_at_100": 0.8,
+    "precision_at_1pct": 0.3385593220338983,
+    "recall_at_fpr_1pct": 0.019425207756232687,
+    "brier": 0.06620163650271974,
+    "pr_auc__wiki_enwiki": 0.18666731281147037,
+    "pr_auc__wiki_viwiki": 0.11291759230762287,
+    "pr_auc__user_kind_registered": 0.04147959689982338,
+    "pr_auc__user_kind_temporary": 0.27867758542615356,
+    "latency_p95_ms_per_row": 0.0004050023562740518
+  },
+  "m1": {
+    "brier": {
+      "mean": 0.17594817109219085,
+      "std": 0.0
+    },
+    "latency_p95_ms_per_row": {
+      "mean": 0.8736169988696927,
+      "std": 0.13362911322927937
+    },
+    "model_size_kb": {
+      "mean": 2.283203125,
+      "std": 0.0
+    },
+    "pr_auc": {
+      "mean": 0.2570479229287752,
+      "std": 0.0
+    },
+    "pr_auc__user_kind_registered": {
+      "mean": 0.09578387524819351,
+      "std": 0.0
+    },
+    "pr_auc__user_kind_temporary": {
+      "mean": 0.3527665376326284,
+      "std": 0.0
+    },
+    "pr_auc__wiki_enwiki": {
+      "mean": 0.2578156896240946,
+      "std": 0.0
+    },
+    "pr_auc__wiki_viwiki": {
+      "mean": 0.14822680952663295,
+      "std": 0.0
+    },
+    "precision_at_100": {
+      "mean": 0.62,
+      "std": 0.0
+    },
+    "precision_at_1pct": {
+      "mean": 0.41927966101694913,
+      "std": 0.0
+    },
+    "recall_at_fpr_1pct": {
+      "mean": 0.10242382271468145,
+      "std": 1.5515838457795457e-17
+    },
+    "roc_auc": {
+      "mean": 0.8140687072470127,
+      "std": 0.0
+    },
+    "train_seconds": {
+      "mean": 4.138099080001121,
+      "std": 0.1384543179923033
+    }
+  },
+  "m2": {
+    "brier": {
+      "mean": 0.04661296863425156,
+      "std": 2.4650713968452264e-05
+    },
+    "latency_p95_ms_per_row": {
+      "mean": 0.7332220012904144,
+      "std": 0.09620357648932683
+    },
+    "model_size_kb": {
+      "mean": 1042.02578125,
+      "std": 0.3369116564678581
+    },
+    "pr_auc": {
+      "mean": 0.37275846303068955,
+      "std": 0.0007801515939127602
+    },
+    "pr_auc__user_kind_registered": {
+      "mean": 0.18168302654163895,
+      "std": 0.0006144445811782068
+    },
+    "pr_auc__user_kind_temporary": {
+      "mean": 0.5137971564384474,
+      "std": 0.0012891539922925842
+    },
+    "pr_auc__wiki_enwiki": {
+      "mean": 0.373865613631414,
+      "std": 0.0007942641611961099
+    },
+    "pr_auc__wiki_viwiki": {
+      "mean": 0.23458053056601996,
+      "std": 0.0019339408105379444
+    },
+    "precision_at_100": {
+      "mean": 0.994,
+      "std": 0.005477225575051666
+    },
+    "precision_at_1pct": {
+      "mean": 0.6724152542372881,
+      "std": 0.002094137931042655
+    },
+    "recall_at_fpr_1pct": {
+      "mean": 0.1956371191135734,
+      "std": 0.0010996152706510033
+    },
+    "roc_auc": {
+      "mean": 0.8539839164960761,
+      "std": 0.000174257123998899
+    },
+    "train_seconds": {
+      "mean": 31.79566739999573,
+      "std": 0.5374220930102399
+    }
+  },
+  "runs": {
+    "m1": [
+      {
+        "pr_auc": 0.2570479229287752,
+        "roc_auc": 0.8140687072470127,
+        "precision_at_100": 0.62,
+        "precision_at_1pct": 0.41927966101694913,
+        "recall_at_fpr_1pct": 0.10242382271468144,
+        "brier": 0.17594817109219085,
+        "pr_auc__wiki_enwiki": 0.2578156896240946,
+        "pr_auc__wiki_viwiki": 0.14822680952663295,
+        "pr_auc__user_kind_registered": 0.09578387524819351,
+        "pr_auc__user_kind_temporary": 0.3527665376326284,
+        "train_seconds": 3.9927672000048915,
+        "latency_p95_ms_per_row": 0.9508550036116501,
+        "model_size_kb": 2.283203125
+      },
+      {
+        "pr_auc": 0.2570479229287752,
+        "roc_auc": 0.8140687072470127,
+        "precision_at_100": 0.62,
+        "precision_at_1pct": 0.41927966101694913,
+        "recall_at_fpr_1pct": 0.10242382271468144,
+        "brier": 0.17594817109219085,
+        "pr_auc__wiki_enwiki": 0.2578156896240946,
+        "pr_auc__wiki_viwiki": 0.14822680952663295,
+        "pr_auc__user_kind_registered": 0.09578387524819351,
+        "pr_auc__user_kind_temporary": 0.3527665376326284,
+        "train_seconds": 4.154000700000324,
+        "latency_p95_ms_per_row": 0.7311949942959473,
+        "model_size_kb": 2.283203125
+      },
+      {
+        "pr_auc": 0.2570479229287752,
+        "roc_auc": 0.8140687072470127,
+        "precision_at_100": 0.62,
+        "precision_at_1pct": 0.41927966101694913,
+        "recall_at_fpr_1pct": 0.10242382271468144,
+        "brier": 0.17594817109219085,
+        "pr_auc__wiki_enwiki": 0.2578156896240946,
+        "pr_auc__wiki_viwiki": 0.14822680952663295,
+        "pr_auc__user_kind_registered": 0.09578387524819351,
+        "pr_auc__user_kind_temporary": 0.3527665376326284,
+        "train_seconds": 4.121905099993455,
+        "latency_p95_ms_per_row": 0.7808899943483993,
+        "model_size_kb": 2.283203125
+      },
+      {
+        "pr_auc": 0.2570479229287752,
+        "roc_auc": 0.8140687072470127,
+        "precision_at_100": 0.62,
+        "precision_at_1pct": 0.41927966101694913,
+        "recall_at_fpr_1pct": 0.10242382271468144,
+        "brier": 0.17594817109219085,
+        "pr_auc__wiki_enwiki": 0.2578156896240946,
+        "pr_auc__wiki_viwiki": 0.14822680952663295,
+        "pr_auc__user_kind_registered": 0.09578387524819351,
+        "pr_auc__user_kind_temporary": 0.3527665376326284,
+        "train_seconds": 4.061849599995185,
+        "latency_p95_ms_per_row": 1.0623700029100287,
+        "model_size_kb": 2.283203125
+      },
+      {
+        "pr_auc": 0.2570479229287752,
+        "roc_auc": 0.8140687072470127,
+        "precision_at_100": 0.62,
+        "precision_at_1pct": 0.41927966101694913,
+        "recall_at_fpr_1pct": 0.10242382271468144,
+        "brier": 0.17594817109219085,
+        "pr_auc__wiki_enwiki": 0.2578156896240946,
+        "pr_auc__wiki_viwiki": 0.14822680952663295,
+        "pr_auc__user_kind_registered": 0.09578387524819351,
+        "pr_auc__user_kind_temporary": 0.3527665376326284,
+        "train_seconds": 4.359972800011747,
+        "latency_p95_ms_per_row": 0.8427749991824384,
+        "model_size_kb": 2.283203125
+      }
+    ],
+    "m2": [
+      {
+        "pr_auc": 0.3736012957655139,
+        "roc_auc": 0.85424492393765,
+        "precision_at_100": 0.99,
+        "precision_at_1pct": 0.6735169491525423,
+        "recall_at_fpr_1pct": 0.19615650969529086,
+        "brier": 0.04658586902878615,
+        "pr_auc__wiki_enwiki": 0.37468869510208636,
+        "pr_auc__wiki_viwiki": 0.23504114200835088,
+        "pr_auc__user_kind_registered": 0.1827454943751379,
+        "pr_auc__user_kind_temporary": 0.5146567359870224,
+        "train_seconds": 32.48385520000011,
+        "latency_p95_ms_per_row": 0.6439699980546719,
+        "model_size_kb": 1042.244140625
+      },
+      {
+        "pr_auc": 0.37213262353537274,
+        "roc_auc": 0.853817046509224,
+        "precision_at_100": 0.99,
+        "precision_at_1pct": 0.6716101694915254,
+        "recall_at_fpr_1pct": 0.19626038781163435,
+        "brier": 0.04663575387894504,
+        "pr_auc__wiki_enwiki": 0.37318195339385607,
+        "pr_auc__wiki_viwiki": 0.2371499931856702,
+        "pr_auc__user_kind_registered": 0.18154659545968282,
+        "pr_auc__user_kind_temporary": 0.5127245882363312,
+        "train_seconds": 31.490835899996455,
+        "latency_p95_ms_per_row": 0.8975000091595575,
+        "model_size_kb": 1042.033203125
+      },
+      {
+        "pr_auc": 0.37175043429693244,
+        "roc_auc": 0.8540160311679539,
+        "precision_at_100": 1.0,
+        "precision_at_1pct": 0.6692796610169491,
+        "recall_at_fpr_1pct": 0.19387119113573406,
+        "brier": 0.04664173778238519,
+        "pr_auc__wiki_enwiki": 0.3728639465469732,
+        "pr_auc__wiki_viwiki": 0.2332581150856149,
+        "pr_auc__user_kind_registered": 0.18138350644591614,
+        "pr_auc__user_kind_temporary": 0.5120972960857553,
+        "train_seconds": 31.915647899993928,
+        "latency_p95_ms_per_row": 0.7134050036256667,
+        "model_size_kb": 1042.265625
+      },
+      {
+        "pr_auc": 0.373112067531176,
+        "roc_auc": 0.8540115939351949,
+        "precision_at_100": 0.99,
+        "precision_at_1pct": 0.6728813559322034,
+        "recall_at_fpr_1pct": 0.19660664819944598,
+        "brier": 0.046595721648569954,
+        "pr_auc__wiki_enwiki": 0.3742549220790631,
+        "pr_auc__wiki_viwiki": 0.23529822530648964,
+        "pr_auc__user_kind_registered": 0.18156565515594505,
+        "pr_auc__user_kind_temporary": 0.5146132747836831,
+        "train_seconds": 31.070873199991183,
+        "latency_p95_ms_per_row": 0.6969399997615251,
+        "model_size_kb": 1042.1396484375
+      },
+      {
+        "pr_auc": 0.37319589402445247,
+        "roc_auc": 0.8538299869303568,
+        "precision_at_100": 1.0,
+        "precision_at_1pct": 0.6747881355932204,
+        "recall_at_fpr_1pct": 0.19529085872576177,
+        "brier": 0.046605760832571494,
+        "pr_auc__wiki_enwiki": 0.3743385510350915,
+        "pr_auc__wiki_viwiki": 0.23215517724397433,
+        "pr_auc__user_kind_registered": 0.18117388127151277,
+        "pr_auc__user_kind_temporary": 0.5148938870994446,
+        "train_seconds": 32.017124799996964,
+        "latency_p95_ms_per_row": 0.7142949958506505,
+        "model_size_kb": 1041.4462890625
+      }
+    ]
+  },
+  "subset": {
+    "rows": 455746,
+    "positives": 28698,
+    "coverage": {
+      "enwiki": 0.9673648434859909,
+      "viwiki": 0.8618008185538881
+    },
+    "slices": {
+      "wiki": {
+        "enwiki": {
+          "rows": 449429,
+          "positives": 28491
+        },
+        "viwiki": {
+          "rows": 6317,
+          "positives": 207
+        }
+      },
+      "user_kind": {
+        "registered": {
+          "rows": 396647,
+          "positives": 13925
+        },
+        "temporary": {
+          "rows": 59099,
+          "positives": 14773
+        }
+      }
+    },
+    "metrics": {
+      "M0 lu\u1eadt": {
+        "pr_auc": 0.1863856070698902,
+        "roc_auc": 0.7270834148727432,
+        "precision_at_100": 0.81,
+        "precision_at_1pct": 0.338964458095656,
+        "recall_at_fpr_1pct": 0.019165098613143774,
+        "brier": 0.06777241050936267,
+        "pr_auc__wiki_enwiki": 0.18786604596143391,
+        "pr_auc__wiki_viwiki": 0.10966658557184053,
+        "pr_auc__user_kind_registered": 0.042479447722889106,
+        "pr_auc__user_kind_temporary": 0.27947476890157974
+      },
+      "M1 LogReg": {
+        "pr_auc": 0.2577134926088636,
+        "roc_auc": 0.8095015322613694,
+        "precision_at_100": 0.64,
+        "precision_at_1pct": 0.4210179903466433,
+        "recall_at_fpr_1pct": 0.10028573419750506,
+        "brier": 0.18055257688433676,
+        "pr_auc__wiki_enwiki": 0.2584171059454187,
+        "pr_auc__wiki_viwiki": 0.14851792727745186,
+        "pr_auc__user_kind_registered": 0.09631530127737778,
+        "pr_auc__user_kind_temporary": 0.3528882878115025
+      },
+      "M2 LightGBM": {
+        "pr_auc": 0.37393439382373944,
+        "roc_auc": 0.8503317431338602,
+        "precision_at_100": 0.99,
+        "precision_at_1pct": 0.6783677051338306,
+        "recall_at_fpr_1pct": 0.19266150951285804,
+        "brier": 0.04791985787619223,
+        "pr_auc__wiki_enwiki": 0.3749291459403596,
+        "pr_auc__wiki_viwiki": 0.23483622462633683,
+        "pr_auc__user_kind_registered": 0.18325155889804254,
+        "pr_auc__user_kind_temporary": 0.5143841544013255
+      },
+      "Wikimedia": {
+        "pr_auc": 0.30907452344025865,
+        "roc_auc": 0.8432960300088215,
+        "precision_at_100": 0.96,
+        "precision_at_1pct": 0.5125054848617815,
+        "recall_at_fpr_1pct": 0.12509582549306572,
+        "brier": 0.1986488967549702,
+        "pr_auc__wiki_enwiki": 0.31133805657628416,
+        "pr_auc__wiki_viwiki": 0.22456373155838227,
+        "pr_auc__user_kind_registered": 0.18508348671791944,
+        "pr_auc__user_kind_temporary": 0.39572105718137307
+      }
+    },
+    "spearman_m2_wikimedia": 0.6503689099537335
+  }
+}

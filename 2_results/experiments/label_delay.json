@@ -1,0 +1,85 @@
+{
+  "enwiki": {
+    "period": [
+      "2026-10-01",
+      "2026-11-01"
+    ],
+    "revisions": 2748642,
+    "identity_reverted": 208738,
+    "revert_rate": 0.0759422289261388,
+    "mw_reverted_tagged": 197160,
+    "tag_given_identity": 0.9218493997259722,
+    "identity_given_tag": 0.9759839724081963,
+    "reverts_within_30d": 205090,
+    "share_within": {
+      "1 h": 0.5056755570725048,
+      "6 h": 0.6592569115997855,
+      "24 h": 0.7848017943341947,
+      "48 h": 0.8271344287873617,
+      "7 ng\u00e0y": 0.9100199912233653
+    },
+    "share_within_of_24h": {
+      "1 h": 0.644335373240968,
+      "6 h": 0.8400298219999379,
+      "24 h": 1.0
+    },
+    "median_seconds": 3344.0,
+    "share_within_of_censor": {
+      "1 h": 0.6982407475981122,
+      "6 h": 0.9103070780790283
+    }
+  },
+  "viwiki": {
+    "period": [
+      "2026-01-01",
+      "2026-11-01"
+    ],
+    "revisions": 535310,
+    "identity_reverted": 40556,
+    "revert_rate": 0.07576170816909827,
+    "mw_reverted_tagged": 22485,
+    "tag_given_identity": 0.5492158990038465,
+    "identity_given_tag": 0.9906159661996887,
+    "reverts_within_30d": 37945,
+    "share_within": {
+      "1 h": 0.4207668994597444,
+      "6 h": 0.5689550665436817,
+      "24 h": 0.6981420477006193,
+      "48 h": 0.7625247068124917,
+      "7 ng\u00e0y": 0.8866517327711161
+    },
+    "share_within_of_24h": {
+      "1 h": 0.6026952549922615,
+      "6 h": 0.8149560228001963,
+      "24 h": 1.0
+    },
+    "median_seconds": 9462.0,
+    "share_within_of_censor": {
+      "1 h": 0.6581746228048478,
+      "6 h": 0.8899744414213867
+    }
+  },
+  "online": {
+    "observed_from": "2026-12-13 14:04:25+00:00",
+    "observed_to": "2026-12-14 13:46:09+00:00",
+    "censor_hours": 12.0,
+    "enwiki": {
+      "edits_observed": 47247,
+      "reverts_within_censor": 1961,
+      "share_within_of_censor": {
+        "1 h": 0.7302396736359,
+        "6 h": 0.9342172361040285
+      },
+      "median_seconds_within_censor": 424.856
+    },
+    "viwiki": {
+      "edits_observed": 476,
+      "reverts_within_censor": 8,
+      "share_within_of_censor": {
+        "1 h": 0.625,
+        "6 h": 0.75
+      },
+      "median_seconds_within_censor": 563.584
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "dataset_id": "b71fcd8d718bcea3",
+  "days": 27.0,
+  "fetch_seconds": 2836.6,
+  "seconds": 3112.6,
+  "rows": {
+    "train": 1887680,
+    "valid": 471921
+  },
+  "paths": {
+    "train": "wikipulse/datasets/b71fcd8d718bcea3/train.parquet",
+    "valid": "wikipulse/datasets/b71fcd8d718bcea3/valid.parquet",
+    "manifest": "wikipulse/datasets/b71fcd8d718bcea3/manifest.json"
+  }
+}

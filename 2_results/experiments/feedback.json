@@ -1,0 +1,137 @@
+{
+  "runs": [
+    {
+      "run_id": "c619831613f24df9b1e91a5a70395307",
+      "dataset": "6404ed77c44a67e3",
+      "start": "2026-12-13T14:59:22.357000+00:00",
+      "pr_auc": 0.26493638062063185,
+      "top3_share": 0.39064013008374737,
+      "gain_share": {
+        "user_edits_24h": 0.17788398181872223,
+        "is_temp_account": 0.11901897156714086,
+        "comment_length": 0.09373717669788427,
+        "len_new": 0.08947010473754134,
+        "hour_utc": 0.06483398058634171,
+        "abs_bytes_delta": 0.058374152378508376,
+        "rel_bytes_delta": 0.05459805977940848,
+        "secs_since_user_last_edit": 0.051967181163526326,
+        "user_edits_1h": 0.0515821435199399,
+        "bytes_delta": 0.051038302157650005,
+        "day_of_week": 0.035346111585786176,
+        "secs_since_page_last_edit": 0.0338206303230139,
+        "page_distinct_users_24h": 0.023501242430615143,
+        "wiki_code": 0.01831992390184098,
+        "page_edits_24h": 0.01671645918750674,
+        "is_minor": 0.012121947904599164,
+        "comment_is_section_edit": 0.010553603019568735,
+        "is_new_page": 0.010212493129901122,
+        "page_edits_1h": 0.009944469897213582,
+        "log_abs_bytes_delta": 0.00816397287531794,
+        "comment_has_revert_keyword": 0.007921895739177148,
+        "comment_is_empty": 0.0008731955987958818,
+        "is_anonymous": 0.0
+      }
+    },
+    {
+      "run_id": "b594609c12b0459684ec44fe9a3b99e9",
+      "dataset": "f9e3588b4af767f9",
+      "start": "2026-12-13T15:35:56.094000+00:00",
+      "pr_auc": 0.32840450777328756,
+      "top3_share": 0.38685087655265743,
+      "gain_share": {
+        "is_temp_account": 0.1744130170012238,
+        "user_edits_24h": 0.11761300533809121,
+        "comment_length": 0.09482485421334243,
+        "len_new": 0.0943467760395975,
+        "abs_bytes_delta": 0.06608882526290567,
+        "hour_utc": 0.06539099084564731,
+        "bytes_delta": 0.05615849667887098,
+        "secs_since_user_last_edit": 0.04923314848152062,
+        "rel_bytes_delta": 0.04858117137613594,
+        "user_edits_1h": 0.046376685750529036,
+        "secs_since_page_last_edit": 0.03400551075072016,
+        "page_distinct_users_24h": 0.030721740730601726,
+        "day_of_week": 0.029895282312561222,
+        "comment_is_section_edit": 0.018630979552273517,
+        "page_edits_24h": 0.018252785232544325,
+        "wiki_code": 0.016548670867930274,
+        "page_edits_1h": 0.00966211552241715,
+        "is_minor": 0.008988102689623549,
+        "log_abs_bytes_delta": 0.007577048918847149,
+        "comment_has_revert_keyword": 0.006523949884323393,
+        "is_new_page": 0.004850164295756061,
+        "comment_is_empty": 0.0013166782545369266,
+        "is_anonymous": 0.0
+      }
+    },
+    {
+      "run_id": "c414a6d524bc424a90b0bb459255dd78",
+      "dataset": "b71fcd8d718bcea3",
+      "start": "2026-12-14T13:42:28.583000+00:00",
+      "pr_auc": 0.3736012957655139,
+      "top3_share": 0.6684339735588273,
+      "gain_share": {
+        "is_temp_account": 0.40501672845921627,
+        "user_edits_24h": 0.17662160768214585,
+        "comment_length": 0.08679563741746513,
+        "bytes_delta": 0.03878643381205005,
+        "page_distinct_users_24h": 0.03853255421203893,
+        "comment_has_revert_keyword": 0.030982544809774144,
+        "abs_bytes_delta": 0.028733206451607006,
+        "secs_since_user_last_edit": 0.028017550334849286,
+        "len_new": 0.0272476735670194,
+        "user_edits_1h": 0.022287121612233195,
+        "page_edits_24h": 0.022103216722799707,
+        "comment_is_section_edit": 0.018948505268612557,
+        "page_edits_1h": 0.015132757530852279,
+        "secs_since_page_last_edit": 0.010579614151652535,
+        "rel_bytes_delta": 0.009836392086898484,
+        "hour_utc": 0.00888139614911188,
+        "day_of_week": 0.008495835690128089,
+        "is_minor": 0.007868649164226523,
+        "is_new_page": 0.0070938606516771615,
+        "wiki_code": 0.003702488220939817,
+        "log_abs_bytes_delta": 0.0030593183745785514,
+        "comment_is_empty": 0.0012769076301231744,
+        "is_anonymous": 0.0
+      }
+    }
+  ],
+  "offline_spearman_m2_wikimedia": 0.6503689099537335,
+  "offline_groups": [
+    {
+      "group": "th\u1ea5p (< 0,2)",
+      "edits": 126161,
+      "positives": 851,
+      "revert_rate": 0.006745349196661409,
+      "pr_auc_m2": 0.02753748283797544,
+      "pr_auc_wikimedia": 0.009348317495302036
+    },
+    {
+      "group": "trung b\u00ecnh",
+      "edits": 186257,
+      "positives": 4454,
+      "revert_rate": 0.023913195208770676,
+      "pr_auc_m2": 0.06894426438766929,
+      "pr_auc_wikimedia": 0.033915359676285894
+    },
+    {
+      "group": "cao (\u2265 0,5)",
+      "edits": 143328,
+      "positives": 23393,
+      "revert_rate": 0.16321304978789908,
+      "pr_auc_m2": 0.43864154624309193,
+      "pr_auc_wikimedia": 0.35296288522856695
+    }
+  ],
+  "online_spearman_by_day": {
+    "2026-12-13": {
+      "spearman": 0.3951169469309365,
+      "top1pct_overlap": 0.1770573566084788
+    },
+    "2026-12-14": {
+      "spearman": 0.5426188365095086,
+      "top1pct_overlap": 0.3182897862232779
+    }
+  }
+}
