@@ -1,0 +1,1125 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:32:23Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "2653",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:32:23Z",
+            "message": "Rollout resource added to informer: wikipulse/model-server",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:32:23Z",
+                "name": "model-server.18f12f20a013f768",
+                "namespace": "wikipulse",
+                "resourceVersion": "2667",
+                "uid": "0f03486a-0312-4424-b0fd-4cbde99e8391"
+            },
+            "reason": "RolloutAddedToInformer",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:32:23Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "2678",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:32:23Z",
+            "message": "Rollout updated to revision 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:32:23Z",
+                "name": "model-server.18f12f20a206ae9a",
+                "namespace": "wikipulse",
+                "resourceVersion": "2682",
+                "uid": "a241fb7c-1423-4898-a35a-0e1a61b97365"
+            },
+            "reason": "RolloutUpdated",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:32:23Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "2678",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:32:23Z",
+            "message": "Created ReplicaSet model-server-ccb44bf5f (revision 1)",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:32:23Z",
+                "name": "model-server.18f12f20a208add8",
+                "namespace": "wikipulse",
+                "resourceVersion": "2686",
+                "uid": "7256588d-0a43-4ac2-be64-0c6975b69356"
+            },
+            "reason": "NewReplicaSetCreated",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:32:23Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "2685",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:32:23Z",
+            "message": "Rollout not completed, started update to revision 1 (ccb44bf5f)",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:32:23Z",
+                "name": "model-server.18f12f20a2f7a9b6",
+                "namespace": "wikipulse",
+                "resourceVersion": "2693",
+                "uid": "c845760d-505f-4604-9ee4-782767dc0bfb"
+            },
+            "reason": "RolloutNotCompleted",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:32:23Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "2695",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:32:23Z",
+            "message": "Scaled up ReplicaSet model-server-ccb44bf5f (revision 1) from 0 to 5",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:32:23Z",
+                "name": "model-server.18f12f20a3dbf6cd",
+                "namespace": "wikipulse",
+                "resourceVersion": "2707",
+                "uid": "0faa3150-0e82-484e-a480-fa6d2bc63032"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:32:23Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "2695",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:32:23Z",
+            "message": "Rollout completed update to revision 1 (ccb44bf5f): Initial deploy",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:32:23Z",
+                "name": "model-server.18f12f20a3e369e6",
+                "namespace": "wikipulse",
+                "resourceVersion": "2711",
+                "uid": "5cbc8247-44a2-454c-bd44-c0df50bce2f5"
+            },
+            "reason": "RolloutCompleted",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:46:34Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "6496",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:46:34Z",
+            "message": "Rollout updated to revision 2",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:46:34Z",
+                "name": "model-server.18f12fe6c2c02358",
+                "namespace": "wikipulse",
+                "resourceVersion": "6497",
+                "uid": "a6c6f11d-6322-4418-a074-ddd9029af73b"
+            },
+            "reason": "RolloutUpdated",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:46:34Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "6496",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:46:34Z",
+            "message": "Created ReplicaSet model-server-558b4fb95f (revision 2)",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:46:34Z",
+                "name": "model-server.18f12fe6c2c21303",
+                "namespace": "wikipulse",
+                "resourceVersion": "6499",
+                "uid": "c0eb6f2c-1bf7-498e-aa3e-820e3cf7d266"
+            },
+            "reason": "NewReplicaSetCreated",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:46:34Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "6498",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:46:34Z",
+            "message": "Rollout not completed, started update to revision 2 (558b4fb95f)",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:46:34Z",
+                "name": "model-server.18f12fe6c352834a",
+                "namespace": "wikipulse",
+                "resourceVersion": "6500",
+                "uid": "f97253d9-0722-4940-9e77-7e6f8c352c80"
+            },
+            "reason": "RolloutNotCompleted",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:46:34Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "6501",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:46:34Z",
+            "message": "Scaled up ReplicaSet model-server-558b4fb95f (revision 2) from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:46:34Z",
+                "name": "model-server.18f12fe6c4296bbc",
+                "namespace": "wikipulse",
+                "resourceVersion": "6503",
+                "uid": "90dcdd83-f62a-4c1e-8307-155790fcacd1"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:46:40Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "6511",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:46:40Z",
+            "message": "Scaled down ReplicaSet model-server-ccb44bf5f (revision 1) from 5 to 4",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:46:40Z",
+                "name": "model-server.18f12fe82622aa05",
+                "namespace": "wikipulse",
+                "resourceVersion": "6542",
+                "uid": "84e48a29-880f-456f-93de-ad7380c92659"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:46:40Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "6543",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:46:40Z",
+            "message": "Rollout step 1/5 completed (setWeight: 20)",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:46:40Z",
+                "name": "model-server.18f12fe8275bc806",
+                "namespace": "wikipulse",
+                "resourceVersion": "6552",
+                "uid": "4e87b191-99c7-424a-aad3-7b4ee5c567d7"
+            },
+            "reason": "RolloutStepCompleted",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:46:40Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "6553",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:48:51Z",
+            "message": "Rollout is paused (CanaryPauseStep)",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:46:40Z",
+                "name": "model-server.18f12fe828c5455f",
+                "namespace": "wikipulse",
+                "resourceVersion": "7028",
+                "uid": "2143f2aa-b224-463c-b251-7116ee9a54ee"
+            },
+            "reason": "RolloutPaused",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:46:40Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "6558",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:46:40Z",
+            "message": "Background Analysis Run 'model-server-558b4fb95f-2' Status New: 'Running' Previous: ''",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:46:40Z",
+                "name": "model-server.18f12fe82973d080",
+                "namespace": "wikipulse",
+                "resourceVersion": "6559",
+                "uid": "742106cb-ff5f-46d6-8bd4-1f5f63ece281"
+            },
+            "reason": "AnalysisRunRunning",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:48:40Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "6560",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:48:40Z",
+            "message": "Rollout step 2/5 completed (pause: 2m)",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:48:40Z",
+                "name": "model-server.18f13003fdfa1d67",
+                "namespace": "wikipulse",
+                "resourceVersion": "6923",
+                "uid": "bb59d733-b9a5-40c2-b960-96e8742d019c"
+            },
+            "reason": "RolloutStepCompleted",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:48:40Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "6560",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:50:51Z",
+            "message": "Rollout is resumed",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:48:40Z",
+                "name": "model-server.18f13003fe8ba82c",
+                "namespace": "wikipulse",
+                "resourceVersion": "7389",
+                "uid": "ed2d720e-0c35-4ac6-a639-625358832067"
+            },
+            "reason": "RolloutResumed",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:48:40Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "6925",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:48:40Z",
+            "message": "Scaled up ReplicaSet model-server-558b4fb95f (revision 2) from 1 to 2",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:48:40Z",
+                "name": "model-server.18f13003ff80345e",
+                "namespace": "wikipulse",
+                "resourceVersion": "6927",
+                "uid": "3e27441f-d75a-4679-a52a-f284f3ed695f"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:48:45Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "6935",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:48:45Z",
+            "message": "Scaled down ReplicaSet model-server-ccb44bf5f (revision 1) from 4 to 3",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:48:45Z",
+                "name": "model-server.18f130055c869239",
+                "namespace": "wikipulse",
+                "resourceVersion": "6969",
+                "uid": "88e5f0f0-b068-43d4-81f2-0addbdb8039f"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:48:45Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "6971",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:48:45Z",
+            "message": "Scaled up ReplicaSet model-server-558b4fb95f (revision 2) from 2 to 3",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:48:45Z",
+                "name": "model-server.18f130055d80e9c4",
+                "namespace": "wikipulse",
+                "resourceVersion": "6980",
+                "uid": "c28d6ecb-f343-42f3-b7b9-3d0396865ccf"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:48:51Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "6989",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:48:51Z",
+            "message": "Rollout step 3/5 completed (setWeight: 50)",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:48:51Z",
+                "name": "model-server.18f13006c3a44cb2",
+                "namespace": "wikipulse",
+                "resourceVersion": "7025",
+                "uid": "bc30ce69-9ce2-4ecc-8cac-d9b64ebea25e"
+            },
+            "reason": "RolloutStepCompleted",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:50:51Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "7029",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:50:51Z",
+            "message": "Rollout step 4/5 completed (pause: 2m)",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:50:51Z",
+                "name": "model-server.18f130227e325696",
+                "namespace": "wikipulse",
+                "resourceVersion": "7387",
+                "uid": "49f51dff-be43-4fcf-81da-ba307fb36076"
+            },
+            "reason": "RolloutStepCompleted",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:50:51Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "7390",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:50:51Z",
+            "message": "Scaled down ReplicaSet model-server-ccb44bf5f (revision 1) from 3 to 2",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:50:51Z",
+                "name": "model-server.18f1302280d0cd41",
+                "namespace": "wikipulse",
+                "resourceVersion": "7392",
+                "uid": "12d62796-9bdb-4ed5-ba29-d5a7581d52c6"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:50:51Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "7390",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:50:51Z",
+            "message": "Scaled up ReplicaSet model-server-558b4fb95f (revision 2) from 3 to 4",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:50:51Z",
+                "name": "model-server.18f1302281448999",
+                "namespace": "wikipulse",
+                "resourceVersion": "7399",
+                "uid": "abcb537f-b986-4243-ae45-eb5e7dd97083"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:50:57Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "7411",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:50:57Z",
+            "message": "Scaled down ReplicaSet model-server-ccb44bf5f (revision 1) from 2 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:50:57Z",
+                "name": "model-server.18f13023f9c0a7fb",
+                "namespace": "wikipulse",
+                "resourceVersion": "7452",
+                "uid": "88f9ee63-8af0-4a5c-8828-cb7396aa1a39"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:50:57Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "7454",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:50:57Z",
+            "message": "Scaled up ReplicaSet model-server-558b4fb95f (revision 2) from 4 to 5",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:50:57Z",
+                "name": "model-server.18f13023faae69e4",
+                "namespace": "wikipulse",
+                "resourceVersion": "7463",
+                "uid": "39ec031b-62d9-4895-9744-01de9094a551"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 32,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:51:03Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "7472",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T18:12:41Z",
+            "message": "(combined from similar events): Scaled down ReplicaSet model-server-657d6dd5c6 (revision 8) from 1 to 0",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:51:03Z",
+                "name": "model-server.18f13025618008b2",
+                "namespace": "wikipulse",
+                "resourceVersion": "12187",
+                "uid": "e3ab43ea-6a2f-4294-9f6a-a3d29a1e5f36"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:58:45Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "9157",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:58:45Z",
+            "message": "Rollout updated to revision 4",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:58:45Z",
+                "name": "model-server.18f13090fe902160",
+                "namespace": "wikipulse",
+                "resourceVersion": "9158",
+                "uid": "d2b6cf96-1a0d-4958-9bc6-8372f08ab0f8"
+            },
+            "reason": "RolloutUpdated",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T17:58:45Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "9157",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T17:58:45Z",
+            "message": "Rollout not completed, started update to revision 4 (558b4fb95f)",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T17:58:45Z",
+                "name": "model-server.18f13090fe979497",
+                "namespace": "wikipulse",
+                "resourceVersion": "9160",
+                "uid": "088a0d29-d516-44a0-8f86-48d072defcf0"
+            },
+            "reason": "RolloutNotCompleted",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T18:01:51Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "9699",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T18:01:51Z",
+            "message": "Background Analysis Run 'model-server-558b4fb95f-4' Status New: 'Failed' Previous: 'Running'",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T18:01:51Z",
+                "name": "model-server.18f130bc2a644158",
+                "namespace": "wikipulse",
+                "resourceVersion": "9850",
+                "uid": "095fffeb-a35f-4d95-8d68-2c6d58ca482b"
+            },
+            "reason": "AnalysisRunFailed",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T18:01:51Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "9699",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T18:01:51Z",
+            "message": "Rollout aborted update to revision 4: Background analysis phase error/failed: Metric \"canary-p95-latency\" assessed Failed due to failed (3) \u003e failureLimit (2)",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T18:01:51Z",
+                "name": "model-server.18f130bc2a66bf00",
+                "namespace": "wikipulse",
+                "resourceVersion": "9852",
+                "uid": "faca5c63-083c-4a67-92e2-1a88285cf2f0"
+            },
+            "reason": "RolloutAborted",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T18:03:15Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "10208",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T18:03:15Z",
+            "message": "Rollout updated to revision 6",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T18:03:15Z",
+                "name": "model-server.18f130cfc11a7b72",
+                "namespace": "wikipulse",
+                "resourceVersion": "10209",
+                "uid": "91c6e1e4-4804-4e35-ba3a-aadea1e63e9a"
+            },
+            "reason": "RolloutUpdated",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T18:06:21Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "10734",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T18:06:21Z",
+            "message": "Background Analysis Run 'model-server-6857ff5b56-6' Status New: 'Failed' Previous: 'Running'",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T18:06:21Z",
+                "name": "model-server.18f130fb07be29d8",
+                "namespace": "wikipulse",
+                "resourceVersion": "10883",
+                "uid": "0152be68-e68d-4041-b8f3-0ab7d27b65e4"
+            },
+            "reason": "AnalysisRunFailed",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T18:06:21Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "10734",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T18:06:21Z",
+            "message": "Rollout aborted update to revision 6: Background analysis phase error/failed: Metric \"canary-5xx-ratio\" assessed Failed due to failed (3) \u003e failureLimit (2)",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T18:06:21Z",
+                "name": "model-server.18f130fb07c17ad7",
+                "namespace": "wikipulse",
+                "resourceVersion": "10885",
+                "uid": "0de00bee-800a-4e1a-85b9-1dc58699aed2"
+            },
+            "reason": "RolloutAborted",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T18:07:40Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "11222",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T18:07:40Z",
+            "message": "Rollout updated to revision 8",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T18:07:40Z",
+                "name": "model-server.18f1310d97cfe101",
+                "namespace": "wikipulse",
+                "resourceVersion": "11223",
+                "uid": "4b65c3b2-0f6b-494c-adb2-c2bbb465f36d"
+            },
+            "reason": "RolloutUpdated",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T18:12:41Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "11234",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T18:12:41Z",
+            "message": "ReplicaSet \"model-server-657d6dd5c6\" has timed out progressing.",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T18:12:41Z",
+                "name": "model-server.18f131538b9b534b",
+                "namespace": "wikipulse",
+                "resourceVersion": "12184",
+                "uid": "edde37a5-1ea9-4982-b125-7fc52e14bcd4"
+            },
+            "reason": "RolloutAborted",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-14T18:12:41Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-server",
+                "namespace": "wikipulse",
+                "resourceVersion": "11234",
+                "uid": "e8605c4e-c175-4149-9542-753dab1bcb3b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-14T18:12:41Z",
+            "message": "Rollout aborted update to revision 8: ReplicaSet \"model-server-657d6dd5c6\" has timed out progressing.",
+            "metadata": {
+                "creationTimestamp": "2026-12-14T18:12:41Z",
+                "name": "model-server.18f131538ba88a0a",
+                "namespace": "wikipulse",
+                "resourceVersion": "12185",
+                "uid": "85717ab7-0446-4af2-a285-7d0317d2ceed"
+            },
+            "reason": "RolloutAborted",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Warning"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}
