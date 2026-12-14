@@ -1,0 +1,197 @@
+{
+  "session": [
+    "2026-12-14T20:18:49Z",
+    "2026-12-14T20:35:29Z"
+  ],
+  "recorded_in_scope_edits": 1751,
+  "baseline": {
+    "edits": 540,
+    "lost": 0,
+    "duplicates_in_clean": 0
+  },
+  "scenarios": {
+    "C4": {
+      "back_on_model_s": [
+        36.525219,
+        36.347261,
+        35.548847
+      ],
+      "runs": 3,
+      "succeeded": 3,
+      "mttr_mean_s": 37.53333333333333,
+      "mttr_median_s": 37.4,
+      "mttr_max_s": 38.8,
+      "mttr_s": [
+        36.4,
+        37.4,
+        38.8
+      ],
+      "edits_in_windows": 387,
+      "lost": 0,
+      "duplicates_in_clean": 0,
+      "duplicates_dropped_by_validator": 0
+    },
+    "C5": {
+      "runs": 3,
+      "succeeded": 3,
+      "mttr_mean_s": 28.133333333333336,
+      "mttr_median_s": 28.1,
+      "mttr_max_s": 28.2,
+      "mttr_s": [
+        28.2,
+        28.1,
+        28.1
+      ],
+      "edits_in_windows": 470,
+      "lost": 0,
+      "duplicates_in_clean": 0,
+      "duplicates_dropped_by_validator": 3.6
+    },
+    "C6": {
+      "runs": 3,
+      "succeeded": 3,
+      "mttr_mean_s": 11.700000000000001,
+      "mttr_median_s": 10.5,
+      "mttr_max_s": 14.1,
+      "mttr_s": [
+        10.5,
+        14.1,
+        10.5
+      ],
+      "edits_in_windows": 354,
+      "lost": 0,
+      "duplicates_in_clean": 0,
+      "duplicates_dropped_by_validator": 0
+    }
+  },
+  "runs": [
+    {
+      "id": "C4",
+      "run": 1,
+      "rc": 0,
+      "start_ms": 1797279649489,
+      "end_ms": 1797279690028,
+      "mttr_s": 36.4,
+      "edits_in_window": 128,
+      "lost": 0,
+      "duplicates_in_clean": 0,
+      "duplicates_dropped_by_validator": 0.0,
+      "first_fallback_s": 3.625165,
+      "back_on_model_s": 36.525219,
+      "scored_by_source_during_outage": {
+        "liftwing": 48,
+        "model": 9,
+        "rules": 3
+      }
+    },
+    {
+      "id": "C4",
+      "run": 2,
+      "rc": 0,
+      "start_ms": 1797279750167,
+      "end_ms": 1797279791583,
+      "mttr_s": 37.4,
+      "edits_in_window": 142,
+      "lost": 0,
+      "duplicates_in_clean": 0,
+      "duplicates_dropped_by_validator": 0.0,
+      "first_fallback_s": 2.935965,
+      "back_on_model_s": 36.347261,
+      "scored_by_source_during_outage": {
+        "liftwing": 58,
+        "model": 7
+      }
+    },
+    {
+      "id": "C4",
+      "run": 3,
+      "rc": 0,
+      "start_ms": 1797279851703,
+      "end_ms": 1797279894340,
+      "mttr_s": 38.8,
+      "edits_in_window": 117,
+      "lost": 0,
+      "duplicates_in_clean": 0,
+      "duplicates_dropped_by_validator": 0.0,
+      "first_fallback_s": 3.263673,
+      "back_on_model_s": 35.548847,
+      "scored_by_source_during_outage": {
+        "liftwing": 47,
+        "model": 6
+      }
+    },
+    {
+      "id": "C5",
+      "run": 1,
+      "rc": 0,
+      "start_ms": 1797279954478,
+      "end_ms": 1797280007913,
+      "mttr_s": 28.2,
+      "edits_in_window": 155,
+      "lost": 0,
+      "duplicates_in_clean": 0,
+      "duplicates_dropped_by_validator": 0.0
+    },
+    {
+      "id": "C5",
+      "run": 2,
+      "rc": 0,
+      "start_ms": 1797280068023,
+      "end_ms": 1797280122292,
+      "mttr_s": 28.1,
+      "edits_in_window": 151,
+      "lost": 0,
+      "duplicates_in_clean": 0,
+      "duplicates_dropped_by_validator": 3.6
+    },
+    {
+      "id": "C5",
+      "run": 3,
+      "rc": 0,
+      "start_ms": 1797280182392,
+      "end_ms": 1797280236676,
+      "mttr_s": 28.1,
+      "edits_in_window": 164,
+      "lost": 0,
+      "duplicates_in_clean": 0,
+      "duplicates_dropped_by_validator": 0.0
+    },
+    {
+      "id": "C6",
+      "run": 1,
+      "rc": 0,
+      "start_ms": 1797280296800,
+      "end_ms": 1797280333529,
+      "mttr_s": 10.5,
+      "edits_in_window": 104,
+      "lost": 0,
+      "duplicates_in_clean": 0,
+      "duplicates_dropped_by_validator": 0.0
+    },
+    {
+      "id": "C6",
+      "run": 2,
+      "rc": 0,
+      "start_ms": 1797280393631,
+      "end_ms": 1797280434019,
+      "mttr_s": 14.1,
+      "edits_in_window": 127,
+      "lost": 0,
+      "duplicates_in_clean": 0,
+      "duplicates_dropped_by_validator": 0.0
+    },
+    {
+      "id": "C6",
+      "run": 3,
+      "rc": 0,
+      "start_ms": 1797280494117,
+      "end_ms": 1797280529986,
+      "mttr_s": 10.5,
+      "edits_in_window": 123,
+      "lost": 0,
+      "duplicates_in_clean": 0,
+      "duplicates_dropped_by_validator": 0.0
+    }
+  ],
+  "lost_examples": []
+}
