@@ -1,0 +1,36 @@
+{
+  "champion_after": "1",
+  "champion_before": "1",
+  "rows": [
+    {
+      "fault": "B6",
+      "label": "điểm hằng số 0,95",
+      "version": "7",
+      "outcome": "aborted",
+      "weight_at_end": 20,
+      "failed_metric": "mean-prediction-score",
+      "s_to_abort": 127.422,
+      "s_to_full_stable": 132.937,
+      "message": "RolloutAborted: Rollout aborted update to revision 18: Background analysis phase error/failed: Metric \"mean-prediction-score\" assessed Failed due to failed (2) > failureLimit (1)",
+      "edits": 177,
+      "by_faulty": 34,
+      "fallback": 0,
+      "share_faulty": 0.1921
+    },
+    {
+      "fault": "B1",
+      "label": "điểm hằng số",
+      "version": "2",
+      "outcome": "not_caught",
+      "weight_at_end": 100,
+      "failed_metric": null,
+      "s_to_abort": null,
+      "s_to_full_stable": 268.335,
+      "message": "canary completed: faulty version 2 received 100 % of the traffic",
+      "edits": 349,
+      "by_faulty": 116,
+      "fallback": 1,
+      "share_faulty": 0.3324
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "champion_after": "1",
+  "champion_before": "1",
+  "rows": [
+    {
+      "fault": "B4",
+      "label": "chậm +300 ms",
+      "version": "5",
+      "outcome": "aborted",
+      "weight_at_end": null,
+      "failed_metric": "canary-p95-latency",
+      "s_to_abort": 187.108,
+      "s_to_full_stable": 200.008,
+      "message": "RolloutAborted: Rollout aborted update to revision 4: Background analysis phase error/failed: Metric \"canary-p95-latency\" assessed Failed due to failed (3) > failureLimit (2)",
+      "edits": 274,
+      "by_faulty": 63,
+      "fallback": 2,
+      "share_faulty": 0.2299
+    },
+    {
+      "fault": "B5",
+      "label": "lỗi mọi lần gọi",
+      "version": "6",
+      "outcome": "aborted",
+      "weight_at_end": 50,
+      "failed_metric": "canary-5xx-ratio",
+      "s_to_abort": 186.371,
+      "s_to_full_stable": 199.257,
+      "message": "RolloutAborted: Rollout aborted update to revision 6: Background analysis phase error/failed: Metric \"canary-5xx-ratio\" assessed Failed due to failed (3) > failureLimit (2)",
+      "edits": 309,
+      "by_faulty": 0,
+      "fallback": 63,
+      "share_faulty": 0.0
+    },
+    {
+      "fault": "B7",
+      "label": "phiên bản không tồn tại",
+      "version": "999999",
+      "outcome": "aborted",
+      "weight_at_end": 20,
+      "failed_metric": "progress_deadline",
+      "s_to_abort": 302.202,
+      "s_to_full_stable": 303.446,
+      "message": "RolloutAborted: Rollout aborted update to revision 8: ReplicaSet \"model-server-657d6dd5c6\" has timed out progressing.",
+      "edits": 497,
+      "by_faulty": 0,
+      "fallback": 0,
+      "share_faulty": 0.0
+    }
+  ]
+}
