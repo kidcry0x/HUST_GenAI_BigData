@@ -119,7 +119,7 @@
 			reverse_proxy {$KIND_NODE}:30090
 		}
 
-		# Only these two files of 3_report/ and 4_slides/ are served.
+		# Only these three files of 3_report/ and 4_slides/ are served.
 		handle /bao-cao.pdf {
 			rewrite * /report/BaoCao.pdf
 			file_server {
@@ -128,6 +128,12 @@
 		}
 		handle /slide.pdf {
 			rewrite * /slides/WikiPulse_slides.pdf
+			file_server {
+				root /srv/docs
+			}
+		}
+		handle /slide.pptx {
+			rewrite * /slides/WikiPulse_slides.pptx
 			file_server {
 				root /srv/docs
 			}
