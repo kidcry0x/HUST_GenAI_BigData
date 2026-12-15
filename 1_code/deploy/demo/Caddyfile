@@ -1,11 +1,14 @@
-# WikiPulse demo gateway (Caddy). Every public URL is a Cloudflare quick tunnel that points at one
-# port of this gateway, and every port sits behind the same login (docs/demo.md):
+# WikiPulse demo gateway (Caddy). Every public URL is a Cloudflare tunnel that points at one port
+# of this gateway: a quick tunnel per port, or one named tunnel with a hostname per port on
+# DEMO_DOMAIN (scripts/demo.sh domain). Every port sits behind the same login (docs/demo.md):
 #   - basic auth: DEMO_USER / DEMO_PASSWORD from .env, or
 #   - the cookie set by a link that carries ?k=<key> (the portal adds it, so one login is enough).
 # MLflow, Prefect, Prometheus, Alertmanager and the scoring API have no login of their own.
 #
 # Env (set by the container command in docker-compose.yml): DEMO_USER, DEMO_PASSWORD_HASH (bcrypt),
-# DEMO_TOKEN (the key), KIND_NODE (the kind node container, reached on the `kind` Docker network).
+# DEMO_TOKEN (the key), KIND_NODE (the kind node container, reached on the `kind` Docker network),
+# DEMO_DOMAIN (own domain, empty for quick tunnels) and DEMO_COOKIE_DOMAIN ("; Domain=.<domain>",
+# so one login covers every subdomain).
 #
 # Each site body is one `route`, so its directives run in the order written (the login first).
 {
@@ -45,7 +48,7 @@
 	}
 	# A link with the key sets the cookie, then drops `k` from the URL (other parameters stay).
 	route @login {
-		header Set-Cookie "wpdemo={$DEMO_TOKEN}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax"
+		header Set-Cookie "wpdemo={$DEMO_TOKEN}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax{$DEMO_COOKIE_DOMAIN}"
 		uri query -k
 		redir {uri} 302
 	}
@@ -53,9 +56,15 @@
 	request_header -Authorization
 }
 
-# Public hostname of one tunnel, read from its metrics server (portal only).
+# Public hostname of one service (portal only): {args[1]}.DEMO_DOMAIN on the own domain, else the
+# hostname of its quick tunnel, read from the tunnel's metrics server.
 (quicktunnel) {
 	handle /qt/{args[0]} {
+		@domain expression `"{$DEMO_DOMAIN}" != ""`
+		route @domain {
+			header Content-Type application/json
+			respond `{"hostname":"{args[1]}.{$DEMO_DOMAIN}"}` 200
+		}
 		rewrite * /quicktunnel
 		reverse_proxy tunnel-{args[0]}:20241
 	}
@@ -80,15 +89,15 @@
 	route {
 		import gate
 
-		import quicktunnel grafana
-		import quicktunnel mlflow
-		import quicktunnel prefect
-		import quicktunnel prometheus
-		import quicktunnel alertmanager
-		import quicktunnel api
-		import quicktunnel k8s-grafana
-		import quicktunnel k8s-rollouts
-		import quicktunnel portal
+		import quicktunnel grafana grafana
+		import quicktunnel mlflow mlflow
+		import quicktunnel prefect prefect
+		import quicktunnel prometheus prometheus
+		import quicktunnel alertmanager alertmanager
+		import quicktunnel api api
+		import quicktunnel k8s-grafana k8s-grafana
+		import quicktunnel k8s-rollouts k8s-rollouts
+		import quicktunnel portal wikipulse
 
 		import health grafana grafana:3000 /api/health
 		import health mlflow mlflow:5000 /health

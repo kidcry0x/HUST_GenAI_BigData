@@ -24,7 +24,7 @@ LOAD_TIME  ?= 2m
 .PHONY: help setup lint format typecheck test test-integration test-e2e cov \
         up up-full down logs ps train bootstrap-data drift load-test \
         k8s-up k8s-deploy k8s-down k8s-sync chaos-ingestor chaos-malformed chaos-bad-model \
-        chaos-model-server chaos-all report slides demo-up demo-urls demo-down nuke
+        chaos-model-server chaos-all report slides demo-up demo-urls demo-down demo-domain nuke
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -134,6 +134,9 @@ demo-urls: ## Print the current public demo links (they change after a restart)
 
 demo-down: ## Stop the public demo (the stack keeps running)
 	bash scripts/demo.sh down
+
+demo-domain: ## Public demo on the team's own domain (named tunnel, fixed subdomains; docs/demo.md)
+	bash scripts/demo.sh domain
 
 nuke: ## Delete everything WikiPulse put in Docker (containers, volumes, images, kind cluster)
 	bash scripts/nuke.sh
