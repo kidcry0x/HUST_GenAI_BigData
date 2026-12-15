@@ -51,6 +51,7 @@ dev = [
   "pre-commit>=3.7",
   "locust>=2.29",
   "dvc[s3]>=3.50",
+  "python-pptx>=1.0",  # scripts/slides_pptx.py (make slides)
 ]
 
 [tool.setuptools.packages.find]

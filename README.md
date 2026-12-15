@@ -18,7 +18,7 @@ Hệ thống chạy trên Docker Compose (giai đoạn 1) và Kubernetes kind v�
 | [`1_code/`](1_code/) | mã nguồn: dịch vụ Python, pipeline, Docker Compose, Kubernetes, script thí nghiệm, test | [`1_code/README.md`](1_code/README.md) |
 | [`2_results/`](2_results/) | kết quả đo của các thí nghiệm | [`2_results/README.md`](2_results/README.md) |
 | [`3_report/`](3_report/) | báo cáo (PDF) | [`3_report/BaoCao.pdf`](3_report/BaoCao.pdf) |
-| [`4_slides/`](4_slides/) | slide trình bày (PDF) | [`4_slides/WikiPulse_slides.pdf`](4_slides/WikiPulse_slides.pdf) |
+| [`4_slides/`](4_slides/) | slide trình bày (PDF và PowerPoint) | [`4_slides/WikiPulse_slides.pdf`](4_slides/WikiPulse_slides.pdf), [`4_slides/WikiPulse_slides.pptx`](4_slides/WikiPulse_slides.pptx) |
 
 ## Kết quả chính
 
@@ -43,7 +43,7 @@ make k8s-up && make k8s-deploy  # giai đoạn 2: cụm kind (tùy chọn)
 ```
 
 Hướng dẫn đầy đủ và lệnh chạy lại từng thí nghiệm: Phụ lục B của báo cáo và
-[`1_code/docs/setup.md`](1_code/docs/setup.md). Repo chỉ giữ bản PDF của báo cáo và slide; mã LaTeX nằm ở máy của nhóm.
+[`1_code/docs/setup.md`](1_code/docs/setup.md). Repo chỉ giữ bản PDF của báo cáo và slide, cùng bản PowerPoint của slide (xuất từ PDF bằng `1_code/scripts/slides_pptx.py`); mã LaTeX nằm ở máy của nhóm.
 
 Gỡ toàn bộ hệ thống: `bash 1_code/scripts/nuke.sh`, rồi xóa thư mục dự án.
 

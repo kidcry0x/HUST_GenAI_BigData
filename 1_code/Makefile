@@ -122,8 +122,9 @@ chaos-all: chaos-ingestor chaos-malformed chaos-model-server chaos-bad-model ## 
 report: ## Build ../3_report/BaoCao.pdf
 	cd ../3_report && latexmk BaoCao.tex
 
-slides: ## Build ../4_slides/WikiPulse_slides.pdf
+slides: ## Build ../4_slides/WikiPulse_slides.pdf and its PowerPoint copy WikiPulse_slides.pptx
 	cd ../4_slides && latexmk WikiPulse_slides.tex
+	$(PYTHON) scripts/slides_pptx.py ../4_slides/WikiPulse_slides.pdf
 
 # ---------------------------------------------------------------- public demo + cleanup (docs/demo.md)
 demo-up: ## Public demo: login gateway + Cloudflare quick tunnels, prints the links
