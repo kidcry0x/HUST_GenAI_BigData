@@ -67,3 +67,12 @@ docker-compose.override.yml
 
 # portable Kubernetes tools (kind, kubectl, helm, kubeconform), see .tools/env.sh
 .tools/
+
+# Big Data repo: report and slides are kept as PDF only, LaTeX sources stay local
+/3_report/*
+!/3_report/BaoCao.pdf
+/4_slides/*
+!/4_slides/WikiPulse_slides.pdf
+
+# No CI/CD in this repo: workflows live only in the MLOps repo
+/.github/
