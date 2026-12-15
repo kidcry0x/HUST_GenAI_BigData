@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Experiment 5: run each chaos scenario REPEAT times, SETTLE seconds apart (Docker Compose by
-# default; TARGET=k8s for the kind cluster, where C2 is not available).
+# default; TARGET=k8s for the kind cluster, where C2 needs Chaos Mesh, see network-partition.sh).
 # Logs: 2_results/experiments/chaos/<id>-<run>.log, one JSON line per run in runs.jsonl
 # (start/end in ms, exit code, MTTR parsed from the script's report). Lost and duplicate events
 # are counted afterwards by chaos_loss.py from the run windows.
