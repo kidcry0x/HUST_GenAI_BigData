@@ -42,7 +42,7 @@ bash scripts/demo.sh urls    # in lại link hiện tại (portal có khóa, m�
 bash scripts/demo.sh down    # tắt phần demo; stack vẫn chạy
 ```
 
-Hoặc `make demo-up`, `make demo-urls`, `make demo-down`. Cần stack Compose và cụm kind đang chạy (gateway nối
+Hoặc `make demo-up`, `make demo-urls`, `make demo-down` (và `make demo-domain`, xem mục domain riêng bên dưới). Cần stack Compose và cụm kind đang chạy (gateway nối
 vào mạng Docker `kind` để tới NodePort của cụm). Portal cũng mở được trên máy tại <http://127.0.0.1:18080>.
 
 | UI | Nguồn | Ghi chú |
@@ -57,6 +57,44 @@ vào mạng Docker `kind` để tới NodePort của cụm). Portal cũng mở �
 | Argo Rollouts | kind NodePort 31000 | chỉ xem (`dashboard.readonly`), rollout `wikipulse/model-server` |
 
 Argo CD không được đưa ra: repo GitHub đang private nên Argo CD chưa có Application nào để xem.
+
+## Chạy trên domain riêng (named tunnel)
+
+Quick tunnel không cần tài khoản, nhưng địa chỉ đổi sau mỗi lần khởi động lại, và Cloudflare có thể từ chối
+cấp tunnel mới (lỗi 429 khi xin nhiều tunnel cùng lúc). Từ 15/12/2026 demo chạy trên domain `hustlabs.com`
+của nhóm, qua **một** named tunnel tên `wikipulse`. Mỗi UI có một subdomain cố định:
+
+| Subdomain | Dịch vụ | Cổng gateway |
+|---|---|---|
+| `wikipulse.hustlabs.com` | Portal | 8080 |
+| `grafana.hustlabs.com` | Grafana (Compose) | 8081 |
+| `mlflow.hustlabs.com` | MLflow | 8082 |
+| `prefect.hustlabs.com` | Prefect | 8083 |
+| `prometheus.hustlabs.com` | Prometheus (Compose) | 8084 |
+| `alertmanager.hustlabs.com` | Alertmanager (Compose) | 8085 |
+| `api.hustlabs.com` | API chấm điểm (`/docs`) | 8086 |
+| `k8s-grafana.hustlabs.com` | Grafana của cụm kind | 8091 |
+| `k8s-rollouts.hustlabs.com` | Argo Rollouts (`/rollouts/`) | 8092 |
+
+Dùng subdomain thay vì path (`/grafana/`, `/mlflow/`...) vì các UI này đều muốn nằm ở gốc `/`; chia theo path
+phải cấu hình lại từng dịch vụ. Chứng chỉ miễn phí của Cloudflare phủ `*.hustlabs.com`. Cookie đăng nhập được
+đặt cho `.hustlabs.com`, nên đăng nhập một lần ở portal là dùng được mọi subdomain.
+
+Cài đặt một lần (máy chủ đang được điều khiển từ xa cũng làm được, vì bước đăng nhập chỉ cần mở một link):
+
+1. Domain phải là một zone đang hoạt động trong tài khoản Cloudflare (nameserver trỏ về Cloudflare).
+2. `cloudflared tunnel login` trong container, với thư mục xác thực gắn vào `/root/.cloudflared`. Lệnh in ra
+   một link; mở link trên thiết bị đã đăng nhập Cloudflare, chọn domain, bấm Authorize. `cert.pem` được tải về.
+3. `cloudflared tunnel create wikipulse` ghi file khóa `<id>.json` vào cùng thư mục.
+4. Trong `.env`: `DEMO_DOMAIN=hustlabs.com`, `DEMO_TUNNEL=wikipulse`, `CLOUDFLARED_DIR=<thư mục xác thực>`.
+   Nhóm để thư mục xác thực ngoài repo, ở `E:\cloudflared`, để các project và container khác dùng chung.
+5. `bash scripts/demo.sh domain`: ghi `.cache/demo/cloudflared.yml` (ingress cho từng hostname), thêm một CNAME
+   cho mỗi subdomain (bản ghi đã có thì giữ nguyên), khởi động lại gateway với `DEMO_DOMAIN`, bật container
+   `tunnel-domain` (profile `domain`) và dừng các quick tunnel.
+
+Muốn thêm một UI: thêm một dòng vào `DOMAIN_HOSTS` trong `scripts/demo.sh` (và một site trong Caddyfile nếu
+UI đó chưa có cổng), rồi chạy lại `bash scripts/demo.sh domain`. Mật khẩu và link có khóa không ghi trong repo;
+nhóm giữ chúng trong `DEMO_ACCESS.md` ở gốc dự án (đã nằm trong `.gitignore`).
 
 ## Dừng, tạm dừng, khởi động lại
 
