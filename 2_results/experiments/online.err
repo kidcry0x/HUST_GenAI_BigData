@@ -1,0 +1,159 @@
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:204: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  window = pd.Timedelta(hours=hours)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:67: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (group["now"].iloc[0] - group["event_time"].max()) / pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:79: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  ((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1)).median()
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:82: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  np.percentile((group["scored_at"] - group["event_time"]) / pd.Timedelta(seconds=1), 95)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:104: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  t = start + pd.Timedelta(hours=width_h)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:107: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (seen["event_time"] > t - pd.Timedelta(hours=width_h)) & (seen["event_time"] <= t)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:114: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "t": t - pd.Timedelta(hours=width_h / 2),
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:121: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  t += pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:107: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (seen["event_time"] > t - pd.Timedelta(hours=width_h)) & (seen["event_time"] <= t)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:114: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "t": t - pd.Timedelta(hours=width_h / 2),
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:121: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  t += pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:107: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (seen["event_time"] > t - pd.Timedelta(hours=width_h)) & (seen["event_time"] <= t)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:114: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "t": t - pd.Timedelta(hours=width_h / 2),
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:121: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  t += pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:107: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (seen["event_time"] > t - pd.Timedelta(hours=width_h)) & (seen["event_time"] <= t)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:114: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "t": t - pd.Timedelta(hours=width_h / 2),
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:121: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  t += pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:107: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (seen["event_time"] > t - pd.Timedelta(hours=width_h)) & (seen["event_time"] <= t)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:114: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "t": t - pd.Timedelta(hours=width_h / 2),
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:121: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  t += pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:107: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (seen["event_time"] > t - pd.Timedelta(hours=width_h)) & (seen["event_time"] <= t)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:114: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "t": t - pd.Timedelta(hours=width_h / 2),
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:121: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  t += pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:107: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (seen["event_time"] > t - pd.Timedelta(hours=width_h)) & (seen["event_time"] <= t)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:114: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "t": t - pd.Timedelta(hours=width_h / 2),
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:121: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  t += pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:107: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (seen["event_time"] > t - pd.Timedelta(hours=width_h)) & (seen["event_time"] <= t)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:114: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "t": t - pd.Timedelta(hours=width_h / 2),
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:121: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  t += pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:107: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (seen["event_time"] > t - pd.Timedelta(hours=width_h)) & (seen["event_time"] <= t)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:114: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "t": t - pd.Timedelta(hours=width_h / 2),
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:121: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  t += pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:107: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (seen["event_time"] > t - pd.Timedelta(hours=width_h)) & (seen["event_time"] <= t)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:114: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  "t": t - pd.Timedelta(hours=width_h / 2),
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:121: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  t += pd.Timedelta(hours=1)
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:141: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  heavy.index.max() + pd.Timedelta(minutes=10),
+D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\scripts\experiments\online_eval.py:148: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  (heavy.index.min() + pd.Timedelta(minutes=5), 0.02),
+figure -> D:\Workspace\Learn\HUST\GenAI\MLOps\Endterm\report\Hinhve\exp_online_rolling.png

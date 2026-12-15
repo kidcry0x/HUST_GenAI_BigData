@@ -1,0 +1,16 @@
+{
+  "dataset_id": "b71fcd8d718bcea3",
+  "baseline_pr_auc": 0.2570479229287752,
+  "challenger_pr_auc": 0.3736012957655139,
+  "challenger_version": "4",
+  "previous_champion_version": "3",
+  "gate": {
+    "passed": true,
+    "reference": "champion",
+    "challenger_pr_auc": 0.3736012957655139,
+    "reference_pr_auc": 0.31268852857326973,
+    "reasons": []
+  },
+  "promoted": true,
+  "seconds": 80.8
+}

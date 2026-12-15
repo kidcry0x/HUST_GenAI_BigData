@@ -1,0 +1,210 @@
+{
+  "dataset_id": "b71fcd8d718bcea3",
+  "gap_hours": 48,
+  "eval_days": 2,
+  "origins": [
+    "2026-12-06T12:46:47+00:00",
+    "2026-12-08T12:46:47+00:00",
+    "2026-12-10T12:46:47+00:00"
+  ],
+  "rows": [
+    {
+      "origin": "2026-12-06T12:46:47+00:00",
+      "window": "3",
+      "train_days": 3.0,
+      "train_rows": 260935,
+      "train_positives": 17212,
+      "valid_rows": 181716,
+      "valid_positives": 10651,
+      "pr_auc": 0.3421058383712017,
+      "train_seconds": 7.463904000003822,
+      "pr_auc__wiki_enwiki": 0.3430970646069903,
+      "pr_auc__wiki_viwiki": 0.24156143013188733
+    },
+    {
+      "origin": "2026-12-06T12:46:47+00:00",
+      "window": "7",
+      "train_days": 7.0,
+      "train_rows": 613163,
+      "train_positives": 38733,
+      "valid_rows": 181716,
+      "valid_positives": 10651,
+      "pr_auc": 0.34947215322600145,
+      "train_seconds": 12.269110199995339,
+      "pr_auc__wiki_enwiki": 0.3505681969422162,
+      "pr_auc__wiki_viwiki": 0.25132263430519763
+    },
+    {
+      "origin": "2026-12-06T12:46:47+00:00",
+      "window": "14",
+      "train_days": 14.0,
+      "train_rows": 1237377,
+      "train_positives": 75934,
+      "valid_rows": 181716,
+      "valid_positives": 10651,
+      "pr_auc": 0.3501012856616041,
+      "train_seconds": 24.811921600005007,
+      "pr_auc__wiki_enwiki": 0.35086191637283753,
+      "pr_auc__wiki_viwiki": 0.2749855793183153
+    },
+    {
+      "origin": "2026-12-06T12:46:47+00:00",
+      "window": "all",
+      "train_days": 18.96,
+      "train_rows": 1665191,
+      "train_positives": 105053,
+      "valid_rows": 181716,
+      "valid_positives": 10651,
+      "pr_auc": 0.3523950792781823,
+      "train_seconds": 36.522712899997714,
+      "pr_auc__wiki_enwiki": 0.35316390766675,
+      "pr_auc__wiki_viwiki": 0.27599596729827325
+    },
+    {
+      "origin": "2026-12-08T12:46:47+00:00",
+      "window": "3",
+      "train_days": 3.0,
+      "train_rows": 260026,
+      "train_positives": 16452,
+      "valid_rows": 170112,
+      "valid_positives": 10975,
+      "pr_auc": 0.36321631824285205,
+      "train_seconds": 4.961341699992772,
+      "pr_auc__wiki_enwiki": 0.3643532017234149,
+      "pr_auc__wiki_viwiki": 0.18903536883132477
+    },
+    {
+      "origin": "2026-12-08T12:46:47+00:00",
+      "window": "7",
+      "train_days": 7.0,
+      "train_rows": 620282,
+      "train_positives": 39339,
+      "valid_rows": 170112,
+      "valid_positives": 10975,
+      "pr_auc": 0.37656713926634955,
+      "train_seconds": 11.811100899998564,
+      "pr_auc__wiki_enwiki": 0.37760998945166213,
+      "pr_auc__wiki_viwiki": 0.18571503528004324
+    },
+    {
+      "origin": "2026-12-08T12:46:47+00:00",
+      "window": "14",
+      "train_days": 14.0,
+      "train_rows": 1249590,
+      "train_positives": 76940,
+      "valid_rows": 170112,
+      "valid_positives": 10975,
+      "pr_auc": 0.37819386160307567,
+      "train_seconds": 26.94728629999736,
+      "pr_auc__wiki_enwiki": 0.3791955204200921,
+      "pr_auc__wiki_viwiki": 0.20340864595836516
+    },
+    {
+      "origin": "2026-12-08T12:46:47+00:00",
+      "window": "all",
+      "train_days": 20.96,
+      "train_rows": 1838683,
+      "train_positives": 115793,
+      "valid_rows": 170112,
+      "valid_positives": 10975,
+      "pr_auc": 0.3802884171672086,
+      "train_seconds": 39.37097380000341,
+      "pr_auc__wiki_enwiki": 0.3814663644458059,
+      "pr_auc__wiki_viwiki": 0.1898415565412833
+    },
+    {
+      "origin": "2026-12-10T12:46:47+00:00",
+      "window": "3",
+      "train_days": 3.0,
+      "train_rows": 272277,
+      "train_positives": 15785,
+      "valid_rows": 169088,
+      "valid_positives": 9885,
+      "pr_auc": 0.3519710052841314,
+      "train_seconds": 5.270603900004062,
+      "pr_auc__wiki_enwiki": 0.3529143900730003,
+      "pr_auc__wiki_viwiki": 0.22929204646944515
+    },
+    {
+      "origin": "2026-12-10T12:46:47+00:00",
+      "window": "7",
+      "train_days": 7.0,
+      "train_rows": 616143,
+      "train_positives": 38603,
+      "valid_rows": 169088,
+      "valid_positives": 9885,
+      "pr_auc": 0.36343577573348623,
+      "train_seconds": 11.934913400007645,
+      "pr_auc__wiki_enwiki": 0.3643473049527768,
+      "pr_auc__wiki_viwiki": 0.2688066475375232
+    },
+    {
+      "origin": "2026-12-10T12:46:47+00:00",
+      "window": "14",
+      "train_days": 14.0,
+      "train_rows": 1252807,
+      "train_positives": 76686,
+      "valid_rows": 169088,
+      "valid_positives": 9885,
+      "pr_auc": 0.3705732771587644,
+      "train_seconds": 27.24478100000124,
+      "pr_auc__wiki_enwiki": 0.3715688138507337,
+      "pr_auc__wiki_viwiki": 0.27279129608624914
+    },
+    {
+      "origin": "2026-12-10T12:46:47+00:00",
+      "window": "all",
+      "train_days": 22.96,
+      "train_rows": 2020399,
+      "train_positives": 126444,
+      "valid_rows": 169088,
+      "valid_positives": 9885,
+      "pr_auc": 0.37327914392475653,
+      "train_seconds": 42.65365490000113,
+      "pr_auc__wiki_enwiki": 0.37431687664942526,
+      "pr_auc__wiki_viwiki": 0.25466559156863006
+    }
+  ],
+  "summary": [
+    {
+      "window": "3",
+      "train_days": 3.0,
+      "train_rows": 264412.6666666667,
+      "pr_auc_mean": 0.352431054,
+      "pr_auc_std": 0.0105627564,
+      "train_seconds": 5.8986165333,
+      "origins": 3,
+      "mean_rank": 4.0
+    },
+    {
+      "window": "7",
+      "train_days": 7.0,
+      "train_rows": 616529.3333333334,
+      "pr_auc_mean": 0.3631583561,
+      "pr_auc_std": 0.0135496232,
+      "train_seconds": 12.0050415,
+      "origins": 3,
+      "mean_rank": 3.0
+    },
+    {
+      "window": "14",
+      "train_days": 14.0,
+      "train_rows": 1246591.3333333333,
+      "pr_auc_mean": 0.3662894748,
+      "pr_auc_std": 0.0145279533,
+      "train_seconds": 26.3346629667,
+      "origins": 3,
+      "mean_rank": 2.0
+    },
+    {
+      "window": "all",
+      "train_days": 20.96,
+      "train_rows": 1841424.3333333333,
+      "pr_auc_mean": 0.3686542135,
+      "pr_auc_std": 0.0145104122,
+      "train_seconds": 39.5157805333,
+      "origins": 3,
+      "mean_rank": 1.0
+    }
+  ]
+}

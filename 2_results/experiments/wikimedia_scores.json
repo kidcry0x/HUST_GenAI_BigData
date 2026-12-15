@@ -1,0 +1,12 @@
+{
+  "since_requested": "2026-12-07T00:00:00Z",
+  "first_event_dt": "2026-12-06T23:59:58Z",
+  "until": "2026-12-12T13:30:00Z",
+  "events_read": 788293,
+  "scores_kept": 788292,
+  "per_wiki": {
+    "enwiki": 775741,
+    "viwiki": 12551
+  },
+  "seconds": 1178.1
+}
