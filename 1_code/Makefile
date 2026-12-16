@@ -24,7 +24,8 @@ LOAD_TIME  ?= 2m
 .PHONY: help setup lint format typecheck test test-integration test-e2e cov \
         up up-full down logs ps train bootstrap-data drift load-test \
         k8s-up k8s-deploy k8s-down k8s-sync chaos-ingestor chaos-malformed chaos-bad-model \
-        chaos-model-server chaos-all report slides demo-up demo-urls demo-down demo-domain nuke
+        chaos-model-server chaos-oversized chaos-all report slides demo-up demo-urls demo-down \
+        demo-domain demo-panel nuke
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -116,6 +117,9 @@ chaos-bad-model: ## Chaos: deploy a bad model version -> canary abort + rollback
 chaos-model-server: ## Chaos: kill all model-server pods -> fallbacks -> recovery, print MTTR
 	bash scripts/chaos/kill-model-server.sh
 
+chaos-oversized: ## Chaos: inject records near / above Kafka's 1 MB limit into wiki.edits.raw, print MTTR
+	bash scripts/chaos/inject-oversized-events.sh
+
 chaos-all: chaos-ingestor chaos-malformed chaos-model-server chaos-bad-model ## All chaos experiments in a row
 
 # ---------------------------------------------------------------- documents (TeX Live, latexmk)
@@ -138,6 +142,9 @@ demo-down: ## Stop the public demo (the stack keeps running)
 
 demo-domain: ## Public demo on the team's own domain (named tunnel, fixed subdomains; docs/demo.md)
 	bash scripts/demo.sh domain
+
+demo-panel: ## Buttons for the five bad-day scenarios at /kich-ban of the portal (docs/demo-scenarios.md)
+	$(PYTHON) scripts/demo_panel.py
 
 nuke: ## Delete everything WikiPulse put in Docker (containers, volumes, images, kind cluster)
 	bash scripts/nuke.sh

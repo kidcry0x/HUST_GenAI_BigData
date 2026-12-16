@@ -6,6 +6,7 @@
 # MLflow, Prefect, Prometheus, Alertmanager and the scoring API have no login of their own.
 #
 # Env (set by the container command in docker-compose.yml): DEMO_USER, DEMO_PASSWORD_HASH (bcrypt),
+# DEMO_PANEL_PORT (host port of scripts/demo_panel.py, default 18099; 8023-8122 is often reserved by Windows),
 # DEMO_TOKEN (the key), KIND_NODE (the kind node container, reached on the `kind` Docker network),
 # DEMO_DOMAIN (own domain, empty for quick tunnels) and DEMO_COOKIE_DOMAIN ("; Domain=.<domain>",
 # so one login covers every subdomain).
@@ -137,6 +138,18 @@
 			file_server {
 				root /srv/docs
 			}
+		}
+
+		# Bad-day scenarios behind buttons: the page, and the panel process on the host
+		# (scripts/demo_panel.py, 127.0.0.1 only; 502 while it is not running).
+		handle /kich-ban {
+			root * /etc/caddy/portal
+			rewrite * /kich-ban.html
+			templates
+			file_server
+		}
+		handle /panel/* {
+			reverse_proxy host.docker.internal:{$DEMO_PANEL_PORT:18099}
 		}
 
 		handle {

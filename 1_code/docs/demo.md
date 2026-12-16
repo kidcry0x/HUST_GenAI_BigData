@@ -4,6 +4,10 @@ Mục tiêu: mở Grafana, MLflow, Prefect, Prometheus, Alertmanager, API chấm
 WikiPulse từ bất kỳ đâu (điện thoại, laptop khác), không cần cài gì trên thiết bị xem, không mở cổng nào
 trên router.
 
+Năm kịch bản xấu (dữ liệu rác, dữ liệu quá lớn, dữ liệu đến trễ, mô hình lỗi, tải tăng ×50) chạy bằng nút
+bấm trên trang `/kich-ban` của portal, sau khi bật `scripts/demo_panel.py` trên máy chạy demo; xem
+[`demo-scenarios.md`](demo-scenarios.md).
+
 ## Cách hoạt động
 
 ```
