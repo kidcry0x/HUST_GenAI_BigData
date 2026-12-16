@@ -1,0 +1,365 @@
+{
+ "model_name": "wikipulse-revert-risk",
+ "champion_at_both_runs": "4",
+ "retrain_label_window_hours": 24,
+ "label_joiner_label_window_hours": 48,
+ "runs": [
+  {
+   "trigger": "alert",
+   "flow_runs": {
+    "retrain": {
+     "name": "dazzling-muskox",
+     "state": "COMPLETED",
+     "start": "2026-12-15T17:07:54.308713Z",
+     "end": "2026-12-15T17:08:29.351964Z",
+     "seconds": 35.043251,
+     "tags": [
+      "auto",
+      "training",
+      "WikiPulseOnlinePerformanceDrop",
+      "auto-retrain"
+     ],
+     "parameters": {}
+    },
+    "build_dataset": {
+     "name": "silver-lemur",
+     "state": "COMPLETED",
+     "start": "2026-12-15T17:07:54.577530Z",
+     "end": "2026-12-15T17:08:21.880871Z",
+     "seconds": 27.303341,
+     "tags": [],
+     "parameters": {
+      "days": 14.0,
+      "wikis": null,
+      "source": "archive",
+      "max_rows_per_wiki": 50000
+     }
+    },
+    "train": {
+     "name": "rustling-jackrabbit",
+     "state": "COMPLETED",
+     "start": "2026-12-15T17:08:21.954194Z",
+     "end": "2026-12-15T17:08:29.323327Z",
+     "seconds": 7.369133,
+     "tags": [],
+     "parameters": {
+      "seed": 42,
+      "min_delta": 0.0,
+      "dataset_id": "d381d350c3dfd3d7",
+      "auto_promote": true
+     }
+    }
+   },
+   "dataset": {
+    "dataset_id": "d381d350c3dfd3d7",
+    "created_at": "2026-12-15T17:08:21.633603+00:00",
+    "rows": {
+     "train": 11110,
+     "valid": 2778
+    },
+    "positives": {
+     "train": 605,
+     "valid": 136
+    },
+    "time_range": {
+     "train": [
+      "2026-12-14T14:04:25+00:00",
+      "2026-12-14T16:38:57+00:00"
+     ],
+     "valid": [
+      "2026-12-14T16:34:06+00:00",
+      "2026-12-14T17:07:53+00:00"
+     ]
+    },
+    "per_wiki": {
+     "enwiki": {
+      "train": {
+       "rows": 10948,
+       "positives": 598,
+       "time_range": [
+        "2026-12-14T14:04:25+00:00",
+        "2026-12-14T16:38:57+00:00"
+       ]
+      },
+      "valid": {
+       "rows": 2738,
+       "positives": 136,
+       "time_range": [
+        "2026-12-14T16:38:59+00:00",
+        "2026-12-14T17:07:53+00:00"
+       ]
+      }
+     },
+     "viwiki": {
+      "train": {
+       "rows": 162,
+       "positives": 7,
+       "time_range": [
+        "2026-12-14T14:06:46+00:00",
+        "2026-12-14T16:33:40+00:00"
+       ]
+      },
+      "valid": {
+       "rows": 40,
+       "positives": 0,
+       "time_range": [
+        "2026-12-14T16:34:06+00:00",
+        "2026-12-14T17:07:16+00:00"
+       ]
+      }
+     }
+    },
+    "warmup_hours": 24.0,
+    "label_definition": "stream: mw-reverted within 24 h",
+    "days": 14.0
+   },
+   "challenger_version": "5",
+   "mlflow_run_id": "68530d197bd943829ab3af181732158c",
+   "metrics": {
+    "pr_auc": 0.29338090348437645,
+    "roc_auc": 0.8833520728503362,
+    "precision_at_100": 0.37,
+    "precision_at_1pct": 0.4642857142857143,
+    "recall_at_fpr_1pct": 0.16911764705882354,
+    "brier": 0.04137133763033344,
+    "pr_auc__wiki_enwiki": 0.2976026104780631,
+    "pr_auc__user_kind_registered": 0.12458321375364526,
+    "pr_auc__user_kind_temporary": 0.4012943307422383,
+    "latency_p95_ms_per_row": 0.6202371509061777,
+    "model_size_kb": 1011.47265625,
+    "threshold": 0.25656182144436285
+   },
+   "gate": {
+    "passed": false,
+    "reference": "champion",
+    "challenger_pr_auc": 0.29338090348437645,
+    "reference_pr_auc": 0.4414128252297023,
+    "reasons": [
+     "pr_auc 0.2934 < champion 0.4414 + 0.0",
+     "behavioral tests failed"
+    ]
+   },
+   "behavioral": {
+    "all_passed": false,
+    "tests": [
+     {
+      "name": "mft_unregistered_page_blanking",
+      "passed": true,
+      "pass_rate": 1.0,
+      "required": 0.9
+     },
+     {
+      "name": "dir_more_removed_bytes_not_lower",
+      "passed": false,
+      "pass_rate": 0.685,
+      "required": 0.8
+     },
+     {
+      "name": "dir_unregistered_ge_registered",
+      "passed": true,
+      "pass_rate": 1.0,
+      "required": 0.8
+     },
+     {
+      "name": "range_and_determinism",
+      "passed": true,
+      "pass_rate": 1.0,
+      "required": 1.0
+     }
+    ]
+   },
+   "alert": {
+    "alertname": "WikiPulseOnlinePerformanceDrop",
+    "rule": "wikipulse_online_pr_auc_ratio < 0.9 for 1h (wiki=enwiki and wiki=all)",
+    "active_at_utc": "2026-12-15T16:06:51Z",
+    "firing_at_utc": "2026-12-15T17:06:51Z",
+    "retrain_trigger_at_utc": "2026-12-15T17:07:51.972Z",
+    "ratio_all_10min_samples_16:00-17:10": [
+     0.977,
+     0.875,
+     0.852,
+     0.778,
+     0.716,
+     0.719,
+     0.751,
+     0.763
+    ],
+    "later": "still firing on 16/12; the 6 h re-send was dropped by retrain-trigger (wikipulse_retrain_triggers_total{result='cooldown'} = 1)",
+    "online_window_at_trigger": {
+     "event_time": "(2026-12-13 17:07, 2026-12-14 17:07] UTC (matured 48 h, 24 h window)",
+     "model_rows_by_version": {
+      "3": 75183,
+      "4": 15072
+     },
+     "ratio_denominator": "offline PR-AUC of the current champion v4 (0.374)",
+     "v3_online_pr_auc_12h_labels": 0.251,
+     "note": "most of the window was scored by v3, so the ratio compared v3's online PR-AUC with v4's offline PR-AUC (0.251 / 0.374 = 0.67)"
+    }
+   }
+  },
+  {
+   "trigger": "scheduled_D3",
+   "flow_runs": {
+    "retrain": {
+     "name": "luminous-koala",
+     "state": "COMPLETED",
+     "start": "2026-12-16T02:00:00.310465Z",
+     "end": "2026-12-16T02:00:50.747567Z",
+     "seconds": 50.437102,
+     "tags": [
+      "auto-scheduled",
+      "training",
+      "auto"
+     ],
+     "parameters": {}
+    },
+    "build_dataset": {
+     "name": "xanthic-saiga",
+     "state": "COMPLETED",
+     "start": "2026-12-16T02:00:00.665786Z",
+     "end": "2026-12-16T02:00:39.549126Z",
+     "seconds": 38.88334,
+     "tags": [],
+     "parameters": {
+      "days": 14.0,
+      "wikis": null,
+      "source": "archive",
+      "max_rows_per_wiki": 50000
+     }
+    },
+    "train": {
+     "name": "marvellous-chachalaca",
+     "state": "COMPLETED",
+     "start": "2026-12-16T02:00:39.646428Z",
+     "end": "2026-12-16T02:00:50.725191Z",
+     "seconds": 11.078763,
+     "tags": [],
+     "parameters": {
+      "seed": 42,
+      "min_delta": 0.0,
+      "dataset_id": "c471c069b75416db",
+      "auto_promote": true
+     }
+    }
+   },
+   "dataset": {
+    "dataset_id": "c471c069b75416db",
+    "created_at": "2026-12-16T02:00:39.129537+00:00",
+    "rows": {
+     "train": 42730,
+     "valid": 10683
+    },
+    "positives": {
+     "train": 2504,
+     "valid": 545
+    },
+    "time_range": {
+     "train": [
+      "2026-12-14T14:04:25+00:00",
+      "2026-12-14T23:02:29+00:00"
+     ],
+     "valid": [
+      "2026-12-14T22:13:37+00:00",
+      "2026-12-15T02:00:00+00:00"
+     ]
+    },
+    "per_wiki": {
+     "enwiki": {
+      "train": {
+       "rows": 42407,
+       "positives": 2497,
+       "time_range": [
+        "2026-12-14T14:04:25+00:00",
+        "2026-12-14T23:02:29+00:00"
+       ]
+      },
+      "valid": {
+       "rows": 10602,
+       "positives": 542,
+       "time_range": [
+        "2026-12-14T23:02:30+00:00",
+        "2026-12-15T02:00:00+00:00"
+       ]
+      }
+     },
+     "viwiki": {
+      "train": {
+       "rows": 323,
+       "positives": 7,
+       "time_range": [
+        "2026-12-14T14:06:46+00:00",
+        "2026-12-14T22:13:26+00:00"
+       ]
+      },
+      "valid": {
+       "rows": 81,
+       "positives": 3,
+       "time_range": [
+        "2026-12-14T22:13:37+00:00",
+        "2026-12-15T01:54:48+00:00"
+       ]
+      }
+     }
+    },
+    "warmup_hours": 24.0,
+    "label_definition": "stream: mw-reverted within 24 h",
+    "days": 14.0
+   },
+   "challenger_version": "6",
+   "mlflow_run_id": "5e2b406f9cc24337a876cc53ff60b8c0",
+   "metrics": {
+    "roc_auc": 0.8613191172824202,
+    "pr_auc": 0.28794265211393855,
+    "precision_at_100": 0.47,
+    "precision_at_1pct": 0.48598130841121495,
+    "recall_at_fpr_1pct": 0.14311926605504588,
+    "brier": 0.04181863500098545,
+    "pr_auc__wiki_enwiki": 0.28841008487883235,
+    "pr_auc__wiki_viwiki": 0.3547008547008547,
+    "pr_auc__user_kind_registered": 0.17785038358915709,
+    "pr_auc__user_kind_temporary": 0.37552265187664113,
+    "latency_p95_ms_per_row": 0.6952441504836314,
+    "model_size_kb": 1015.3583984375,
+    "threshold": 0.11270589174914154
+   },
+   "gate": {
+    "passed": false,
+    "reference": "champion",
+    "challenger_pr_auc": 0.28794265211393855,
+    "reference_pr_auc": 0.319887377881314,
+    "reasons": [
+     "pr_auc 0.2879 < champion 0.3199 + 0.0"
+    ]
+   },
+   "behavioral": {
+    "all_passed": true,
+    "tests": [
+     {
+      "name": "mft_unregistered_page_blanking",
+      "passed": true,
+      "pass_rate": 1.0,
+      "required": 0.9
+     },
+     {
+      "name": "dir_more_removed_bytes_not_lower",
+      "passed": true,
+      "pass_rate": 0.96,
+      "required": 0.8
+     },
+     {
+      "name": "dir_unregistered_ge_registered",
+      "passed": true,
+      "pass_rate": 1.0,
+      "required": 0.8
+     },
+     {
+      "name": "range_and_determinism",
+      "passed": true,
+      "pass_rate": 1.0,
+      "required": 1.0
+     }
+    ]
+   }
+  }
+ ]
+}
