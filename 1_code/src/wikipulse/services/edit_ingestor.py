@@ -9,7 +9,9 @@ from typing import Any
 from opentelemetry.trace import Tracer
 from prometheus_client import Counter
 
-from wikipulse.kafka import TOPIC_EDITS_RAW, JsonProducer, edit_key
+from wikipulse.kafka import TOPIC_EDITS_RAW, JsonProducer, edit_key, encode_value
+from wikipulse.logging import get_logger
+from wikipulse.quality import DLQ_PREVIEW_CHARS, MAX_RAW_BYTES, OVERSIZED_MARKER
 from wikipulse.schemas import RawEnvelope, utcnow
 from wikipulse.services._ingest import StreamIngestor, make_sse_client
 from wikipulse.services._runtime import bootstrap
@@ -18,6 +20,7 @@ from wikipulse.sse import RedisCursorStore, SSEClient
 SERVICE = "edit-ingestor"
 METRICS_PORT = 9101
 STREAM = "recentchange"
+log = get_logger(__name__)
 
 PREFILTERED = Counter(
     "wikipulse_ingest_prefiltered_total",
@@ -60,7 +63,19 @@ class EditIngestor(StreamIngestor):
         key = None
         if isinstance(data, dict) and isinstance(data.get("wiki"), str):
             key = edit_key(data["wiki"], str(data.get("title", "")))
-        self.producer.send(TOPIC_EDITS_RAW, envelope, key=key)
+        payload = encode_value(envelope)
+        if len(payload) > MAX_RAW_BYTES:
+            # Kafka would refuse it (about 1 MB) and the same event would come back after every
+            # reconnect: forward a small marker instead; the validator sends it to the DLQ.
+            log.warning("oversized event replaced by a marker", extra={"bytes": len(payload)})
+            marker = {
+                OVERSIZED_MARKER: len(payload),
+                "preview": payload[:DLQ_PREVIEW_CHARS].decode("utf-8", "replace"),
+            }
+            payload = encode_value(
+                RawEnvelope(stream=STREAM, sse_id=sse_id, received_at=received_at, data=marker)
+            )
+        self.producer.send(TOPIC_EDITS_RAW, payload, key=key)
 
     def flush(self) -> None:
         """Wait until all produced messages are acknowledged."""

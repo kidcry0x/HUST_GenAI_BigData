@@ -30,7 +30,7 @@ from wikipulse.kafka import (
     DeliveryPendingError,
     JsonProducer,
 )
-from wikipulse.quality import InMemoryDeduplicator, RedisDeduplicator
+from wikipulse.quality import MAX_RAW_BYTES, InMemoryDeduplicator, RedisDeduplicator
 from wikipulse.schemas import Label, RawEnvelope
 from wikipulse.services import _ingest, _runtime
 from wikipulse.services.archiver import Archiver
@@ -123,6 +123,27 @@ def test_edit_ingestor_wraps_and_prefilters(
     assert sse.cursor_store.get("recentchange") is not None
     ingestor.maybe_checkpoint(force=True)
     assert sse.cursor_store.get("recentchange") == "cursor-x"
+
+
+def test_oversized_sse_event_reaches_the_dlq_as_a_small_marker(
+    recentchange_events: list[dict[str, Any]],
+    json_producer: JsonProducer,
+    kafka_producer: FakeKafkaProducer,
+) -> None:
+    event = dict(next(e for e in recentchange_events if e.get("wiki") in WIKIS))
+    event["comment"] = "x" * (MAX_RAW_BYTES + 1)
+    ingestor = EditIngestor(sse_client(), json_producer, TRACER, wikis=WIKIS, clock=lambda: NOW)
+    ingestor.handle_event(SSEEvent(data=json.dumps(event), id="cursor-big"))
+    sent = [m for m in kafka_producer.messages if m["topic"] == TOPIC_EDITS_RAW]
+    assert len(sent) == 1 and len(sent[0]["value"]) < 10_000
+    assert sent[0]["key"].decode().startswith(event["wiki"] + "|")
+    validator = Validator(
+        json_producer, InMemoryDeduplicator(), TRACER, WIKIS, "salt", clock=lambda: NOW
+    )
+    validator.handle_batch([message(sent[0]["value"])])
+    dlq = kafka_producer.values(TOPIC_EDITS_DLQ)
+    assert len(dlq) == 1 and dlq[0]["error_type"] == "too_large"
+    assert not kafka_producer.values(TOPIC_EDITS_CLEAN)
 
 
 class _FlakyCursorStore(MemoryCursorStore):
