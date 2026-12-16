@@ -22,6 +22,14 @@ ALLOWED_TYPES = frozenset({"edit", "new"})
 SUPPORTED_SCHEMA_MAJOR = 1
 MAX_FUTURE = timedelta(minutes=5)
 DEDUP_TTL_SECONDS = 86400
+# Size limits (oversized-record test, 16/12/2026). Real raw records are small: median 1.4 KB, the
+# largest of 30,427 sampled was 2.8 KB. Kafka refuses messages above about 1 MB, so a record near
+# that size used to make the DLQ copy (raw + error, JSON-escaped) too large to produce: the whole
+# batch failed and Kafka redelivered it after every restart (a poison pill).
+MAX_RAW_BYTES = 64 * 1024
+DLQ_RAW_MAX_BYTES = 64 * 1024
+DLQ_PREVIEW_CHARS = 2000
+OVERSIZED_MARKER = "wikipulse_oversized_bytes"  # set by edit-ingestor on a too-large SSE event
 _SCHEMA_VERSION = re.compile(r"/(\d+)\.\d+\.\d+$")
 
 
@@ -75,7 +83,13 @@ def validate_raw(
     """Apply the validator rules (spec section 6) to one ``wiki.edits.raw`` message.
 
     Never raises: unexpected exceptions become ``invalid`` results named after the exception.
+    A record above :data:`MAX_RAW_BYTES` is ``invalid`` (``too_large``) without being parsed.
     """
+    size = raw_size(value)
+    if size > MAX_RAW_BYTES:
+        return _invalid(
+            "too_large", f"raw record of {size} bytes > {MAX_RAW_BYTES} bytes", preview(value)
+        )
     try:
         return _validate(value, frozenset(wikis), salt, now or utcnow())
     except Exception as exc:  # noqa: BLE001 - the validator must never crash on input
@@ -86,6 +100,21 @@ def _safe_raw(value: Any) -> Any:
     if isinstance(value, bytes):
         return value.decode("utf-8", "replace")
     return value
+
+
+def raw_size(value: Any) -> int:
+    """Byte size of a raw Kafka value (0 for an already decoded object)."""
+    if isinstance(value, bytes):
+        return len(value)
+    if isinstance(value, str):
+        return len(value.encode("utf-8"))
+    return 0
+
+
+def preview(value: Any) -> str:
+    """First :data:`DLQ_PREVIEW_CHARS` characters of a raw value, as text."""
+    text = value.decode("utf-8", "replace") if isinstance(value, bytes) else str(value)
+    return text[:DLQ_PREVIEW_CHARS]
 
 
 def _validate(
@@ -101,6 +130,11 @@ def _validate(
         return _invalid("ValidationError", _short_errors(exc), decoded)
     if not isinstance(envelope.data, dict):
         return _invalid("invalid_data", "envelope data is not a JSON object", decoded)
+    if OVERSIZED_MARKER in envelope.data:
+        size = envelope.data[OVERSIZED_MARKER]
+        return _invalid(
+            "too_large", f"source event of {size} bytes > {MAX_RAW_BYTES} bytes", decoded
+        )
     major = schema_major(str(envelope.data.get("$schema", "")))
     if major != SUPPORTED_SCHEMA_MAJOR:
         return _invalid("schema_version", f"unsupported $schema major {major}", decoded)
@@ -135,14 +169,27 @@ def _short_errors(exc: ValidationError) -> str:
 
 
 def to_dlq(result: ValidationResult, failed_at: datetime | None = None) -> DLQRecord:
-    """Build the DLQ message for an ``invalid`` result."""
+    """Build the DLQ message for an ``invalid`` result (raw copy bounded in size)."""
     return DLQRecord(
         stage="validator",
         error_type=result.reason or "unknown",
         error=result.error or "",
         failed_at=failed_at or utcnow(),
-        raw=result.raw,
+        raw=bounded_raw(result.raw),
     )
+
+
+def bounded_raw(raw: Any) -> Any:
+    """``raw``, or a short preview when its JSON form exceeds :data:`DLQ_RAW_MAX_BYTES`.
+
+    Measured after JSON escaping: a string of quotes doubles in size, control characters grow
+    six-fold, so a raw record well under Kafka's limit could still produce an oversized DLQ copy.
+    """
+    text = json.dumps(raw, ensure_ascii=False, default=str)
+    size = len(text.encode("utf-8"))
+    if size <= DLQ_RAW_MAX_BYTES:
+        return raw
+    return {"truncated": True, "json_bytes": size, "preview": text[:DLQ_PREVIEW_CHARS]}
 
 
 # --------------------------------------------------------------------------- dedup

@@ -1,0 +1,60 @@
+{
+ "date": "2026-12-16",
+ "real_raw_records": {
+  "sampled": 30427,
+  "median_bytes": 1440,
+  "p99_bytes": 1921,
+  "max_bytes": 2830,
+  "source": "last 5,000 messages of each wiki.edits.raw partition (Compose), 15/12 ~17:00 UTC"
+ },
+ "limits": {
+  "kafka_console_producer_max_request_size": 1048576,
+  "librdkafka_message_max_bytes": 1000000,
+  "validator_max_raw_bytes_after_fix": 65536,
+  "dlq_raw_max_bytes_after_fix": 65536
+ },
+ "before_fix": {
+  "how": "the validator's own code path (Validator.handle_batch, JsonProducer, real Compose broker) in a throw-away container on the previous image f09b3c770ae5; the live validator was not touched",
+  "cases": [
+   {
+    "case": "control 23 B",
+    "result": "DLQ record delivered (178 B)"
+   },
+   {
+    "case": "plain 500 KB",
+    "result": "DLQ record delivered (500,170 B)"
+   },
+   {
+    "case": "plain 990 KB",
+    "result": "DLQ record delivered (990,170 B)"
+   },
+   {
+    "case": "plain 1,040 KB",
+    "result": "KafkaException MSG_SIZE_TOO_LARGE at produce()"
+   },
+   {
+    "case": "quotes 600 KB (JSON escaping doubles it)",
+    "result": "KafkaException MSG_SIZE_TOO_LARGE at produce()"
+   }
+  ],
+  "consequence": "handle_batch raises; consume_loop retries 5 times, then the process exits and Kafka redelivers the same uncommitted batch (poison pill)"
+ },
+ "after_fix": {
+  "image": "287a0138c1fa",
+  "script": "scripts/chaos/inject-oversized-events.sh (TARGET=compose)",
+  "run_utc": "2026-12-15 17:15:41",
+  "injected": {
+   "under_limit": "3 x 900,000 B (quotes)",
+   "over_limit": "1 x 2,000,000 B"
+  },
+  "over_limit_refused_by_producer": "1 of 1 (RecordTooLargeException: 2,000,096 B > max.request.size 1,048,576)",
+  "under_limit_in_dlq_as_too_large": 3,
+  "dlq_record_bytes": 4121,
+  "seconds": {
+   "records_produced": 2.9,
+   "all_in_dlq": 12.1,
+   "valid_edits_flowing": 14.7
+  },
+  "validator_restarts": 0
+ }
+}

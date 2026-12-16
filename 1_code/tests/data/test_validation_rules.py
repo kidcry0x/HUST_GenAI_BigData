@@ -10,7 +10,13 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from wikipulse.quality import schema_major, to_dlq, validate_raw
+from wikipulse.quality import (
+    DLQ_RAW_MAX_BYTES,
+    MAX_RAW_BYTES,
+    schema_major,
+    to_dlq,
+    validate_raw,
+)
 from wikipulse.schemas import DLQRecord, RawEnvelope
 
 NOW = datetime(2026, 12, 13, 10, 30, tzinfo=UTC)
@@ -55,6 +61,24 @@ def test_broken_events_go_to_dlq(broken_events: list[dict[str, Any]], case_index
     record = to_dlq(result, NOW)
     assert DLQRecord.model_validate_json(record.model_dump_json()).stage == "validator"
     assert record.raw is not None
+
+
+@pytest.mark.parametrize("filler", [b"x", b'"'])
+def test_oversized_record_goes_to_dlq_unparsed(filler: bytes) -> None:
+    value = b'{"stream": "recentchange", "data": "' + filler * (MAX_RAW_BYTES + 1) + b'"}'
+    result = validate_raw(value, WIKIS, "salt", now=NOW)
+    assert result.outcome == "invalid" and result.reason == "too_large"
+    assert len(to_dlq(result, NOW).model_dump_json()) < 10_000
+
+
+def test_dlq_copy_is_bounded_after_json_escaping() -> None:
+    # Under the raw limit, but its JSON-escaped copy (every quote doubled) is not.
+    value = b'"' * (MAX_RAW_BYTES - 10)
+    result = validate_raw(value, WIKIS, "salt", now=NOW)
+    assert result.outcome == "invalid" and result.reason == "JSONDecodeError"
+    record = to_dlq(result, NOW)
+    assert record.raw["truncated"] is True and record.raw["json_bytes"] > DLQ_RAW_MAX_BYTES
+    assert len(record.model_dump_json()) < 10_000
 
 
 def test_broken_fixture_count(broken_events: list[dict[str, Any]]) -> None:
