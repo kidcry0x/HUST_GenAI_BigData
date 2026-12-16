@@ -159,6 +159,32 @@ def set_version_tags(client: Any, name: str, version: str, tags: dict[str, Any])
         client.set_model_version_tag(name, str(version), key, str(value))
 
 
+def _as_float(value: Any) -> float | None:
+    try:
+        return float(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def offline_pr_auc_by_wiki(client: Any, name: str, version: str) -> dict[str, float]:
+    """Offline PR-AUC of one version: overall under ``""``, per wiki under its name.
+
+    The overall value is the ``pr_auc`` version tag; the per-wiki values are the
+    ``pr_auc__wiki_<wiki>`` metrics of the training run. Missing values are left out.
+    """
+    mv = client.get_model_version(name, str(version))
+    result: dict[str, float] = {}
+    overall = _as_float((mv.tags or {}).get("pr_auc"))
+    if overall is not None:
+        result[""] = overall
+    if mv.run_id:
+        prefix = "pr_auc__wiki_"
+        for key, value in client.get_run(mv.run_id).data.metrics.items():
+            if key.startswith(prefix) and value == value:  # skip NaN
+                result[key[len(prefix) :]] = float(value)
+    return result
+
+
 def offline_pr_auc(client: Any, name: str, alias: str = CHAMPION) -> float | None:
     """Return the ``pr_auc`` version tag of the model behind ``alias`` (or ``None``)."""
     mv = get_version_by_alias(client, name, alias)

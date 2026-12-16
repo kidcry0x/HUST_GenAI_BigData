@@ -184,16 +184,62 @@
      0.751,
      0.763
     ],
-    "later": "still firing on 16/12; the 6 h re-send was dropped by retrain-trigger (wikipulse_retrain_triggers_total{result='cooldown'} = 1)",
+    "later": "still firing on 16/12. The 6 h re-send at 23:07 UTC was dropped by the cooldown (result='cooldown'); the re-send at 02:37 UTC on 16/12 got the same flow run back from Prefect through the idempotency key, so no second retrain ran, but it was counted as result='triggered' (counted as 'duplicate' since the fix of 16/12).",
     "online_window_at_trigger": {
-     "event_time": "(2026-12-13 17:07, 2026-12-14 17:07] UTC (matured 48 h, 24 h window)",
-     "model_rows_by_version": {
-      "3": 75183,
-      "4": 15072
+     "event_time": "(2026-12-12 17:07, 2026-12-13 17:07] UTC (matured 48 h, 24 h window); data only from the 13/12 afternoon start",
+     "window_size_prometheus_17_07": {
+      "all": 5962,
+      "enwiki": 5835,
+      "viwiki": 127
      },
-     "ratio_denominator": "offline PR-AUC of the current champion v4 (0.374)",
-     "v3_online_pr_auc_12h_labels": 0.251,
-     "note": "most of the window was scored by v3, so the ratio compared v3's online PR-AUC with v4's offline PR-AUC (0.251 / 0.374 = 0.67)"
+     "scored_by": "v3 only (recomputed from Postgres on 16/12: no other model_version in the window)",
+     "v4_champion_since_utc": "2026-12-14T13:43",
+     "ratio_denominator_then": "overall offline PR-AUC of the current champion v4 (0.374)",
+     "offline_pr_auc_v3": {
+      "all": 0.3284,
+      "enwiki": 0.3675,
+      "viwiki": 0.1644
+     },
+     "ratio_recomputed_16_12": {
+      "method": "online PR-AUC / offline PR-AUC of the version that scored each row, same wiki, row-weighted (fix of 16/12)",
+      "utc_15_12": [
+       "16:00",
+       "16:20",
+       "16:40",
+       "17:00",
+       "17:20",
+       "17:40",
+       "18:00"
+      ],
+      "all_new": [
+       0.98,
+       0.826,
+       0.708,
+       0.785,
+       0.704,
+       0.694,
+       0.672
+      ],
+      "all_old": [
+       0.949,
+       0.8,
+       0.687,
+       0.763,
+       0.685,
+       0.675,
+       0.654
+      ],
+      "enwiki_new": [
+       0.975,
+       0.819,
+       0.704,
+       0.781,
+       0.702,
+       0.691,
+       0.666
+      ]
+     },
+     "note": "Corrected on 16/12: an earlier note said the window held 75,183 v3 and 15,072 v4 rows and called the alert mostly a false alarm; both were wrong. The window held only v3 rows, and v3 was below 0.9 of its own offline PR-AUC too, so the alert was true but late: v3 had been replaced 27 h before it fired, which made the retrain pointless."
     }
    }
   },

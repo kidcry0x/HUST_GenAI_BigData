@@ -371,7 +371,8 @@ CREATE TABLE IF NOT EXISTS digest_items (          -- Pulse Digest, section 18
 | `wikipulse_labels_joined_total` | counter | `wiki` | label-joiner |
 | `wikipulse_label_delay_seconds` | histogram (60 s … 48 h) | – | label-joiner |
 | `wikipulse_online_pr_auc` | gauge | `wiki` | label-joiner |
-| `wikipulse_online_pr_auc_ratio` | gauge | `wiki` | label-joiner (online / champion offline PR-AUC) |
+| `wikipulse_online_pr_auc_ratio` | gauge | `wiki` | label-joiner (online PR-AUC / offline PR-AUC of the versions that scored the window, same wiki) |
+| `wikipulse_online_reference_pr_auc` | gauge | `wiki` | label-joiner (the denominator of the ratio, row-weighted over scoring versions) |
 | `wikipulse_online_precision_at_k` | gauge | `wiki`, `k` | label-joiner |
 | `wikipulse_online_revert_rate` | gauge | `wiki` | label-joiner |
 | `wikipulse_online_predicted_positive_rate` | gauge | `wiki` | label-joiner |

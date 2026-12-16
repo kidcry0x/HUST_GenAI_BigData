@@ -97,6 +97,9 @@ def test_version_tags_and_artifacts(mlflow_env: dict[str, Any]) -> None:
     assert (
         "pr_auc__wiki_enwiki" in run.data.metrics and "latency_p95_ms_per_row" in run.data.metrics
     )
+    by_wiki = registry.offline_pr_auc_by_wiki(client, NAME, "1")
+    assert by_wiki[""] == pytest.approx(first.challenger.metrics["pr_auc"])
+    assert by_wiki["enwiki"] == pytest.approx(run.data.metrics["pr_auc__wiki_enwiki"])
     artifacts = {a.path for a in client.list_artifacts(first.challenger.run_id)}
     assert {
         "pr_curve.png",

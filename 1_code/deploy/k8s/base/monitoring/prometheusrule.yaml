@@ -134,8 +134,8 @@ spec:
         action: retrain
         job: wikipulse-label-joiner
       annotations:
-        summary: online PR-AUC on {{ $labels.wiki }} is {{ $value | humanizePercentage }} of the champion offline PR-AUC
-        description: The online PR-AUC on matured labels has stayed below 90% of the champion's offline PR-AUC for 1 hour on {{ $labels.wiki }}. Alertmanager calls retrain-trigger (6 h cooldown).
+        summary: online PR-AUC on {{ $labels.wiki }} is {{ $value | humanizePercentage }} of the offline PR-AUC of the versions that scored it
+        description: 'The online PR-AUC on matured labels has stayed below 90% of the offline PR-AUC of the model versions that scored the window (same wiki) for 1 hour on {{ $labels.wiki }}. With 48 h labels the window is 2-3 days old: check that it was scored by the current champion (label-joiner log "online metrics", field versions). Alertmanager calls retrain-trigger (6 h cooldown).'
         runbook_url: https://github.com/kidcry0x/wikipulse_mlops/blob/main/docs/runbooks/WikiPulseOnlinePerformanceDrop.md
     - alert: WikiPulseTrainingStale
       expr: time() - max(wikipulse_train_last_success_unixtime) > 48 * 3600

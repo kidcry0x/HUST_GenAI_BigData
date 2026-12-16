@@ -2,7 +2,9 @@
 
 Run with ``uvicorn wikipulse.services.retrain_trigger:app --port 8090``.
 Only firing alerts labelled ``action=retrain`` trigger a run; a 6 h cooldown and an
-idempotency key per alert group prevent retrain storms.
+idempotency key per alert group prevent retrain storms. Alertmanager repeats a firing
+alert every few hours; for the same firing episode Prefect returns the run it already
+made, which is counted as ``duplicate`` and does not start a new cooldown.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ import hashlib
 import threading
 import time
 from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 
 import httpx
@@ -25,6 +28,8 @@ SERVICE = "retrain-trigger"
 DEPLOYMENT_FLOW = "retrain"
 DEPLOYMENT_NAME = "auto"
 COOLDOWN_SECONDS = 6 * 3600
+# A run Prefect returns that was created longer ago than this already existed.
+DUPLICATE_AFTER_SECONDS = 300
 
 log = get_logger(__name__)
 
@@ -68,6 +73,17 @@ def idempotency_key(payload: AlertmanagerPayload, alerts: list[Alert]) -> str:
     starts = min((a.startsAt for a in alerts), default="")
     digest = hashlib.sha256(f"{payload.groupKey}|{starts}".encode()).hexdigest()[:32]
     return f"retrain-{digest}"
+
+
+def run_age_seconds(run: dict[str, Any], now: float) -> float | None:
+    """Seconds since Prefect created ``run`` (``None`` when ``created`` is missing)."""
+    created = run.get("created")
+    if not created:
+        return None
+    try:
+        return now - datetime.fromisoformat(str(created).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
 
 
 class PrefectClient:
@@ -135,6 +151,14 @@ class RetrainTrigger:
                 TRIGGERS.labels(alertname, "error").inc()
                 log.error("prefect call failed", extra={"error": str(exc)})
                 return {"result": "error", "error": str(exc)}
+            age = run_age_seconds(run, now)
+            if age is not None and age > DUPLICATE_AFTER_SECONDS:
+                TRIGGERS.labels(alertname, "duplicate").inc()
+                log.info(
+                    "retrain already started for this alert episode",
+                    extra={"flow_run_id": run.get("id"), "alerts": names, "age_s": int(age)},
+                )
+                return {"result": "duplicate", "flow_run_id": run.get("id"), "idempotency_key": key}
             self.last_trigger = now
         TRIGGERS.labels(alertname, "triggered").inc()
         log.info("retrain triggered", extra={"flow_run_id": run.get("id"), "alerts": names})
