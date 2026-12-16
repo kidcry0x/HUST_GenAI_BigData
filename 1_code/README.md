@@ -396,6 +396,7 @@ Tổ chức theo tháp kiểm thử, tách riêng **test code** và **test ML** 
 
 ## Kịch bản demo
 Các UI dưới đây mở được từ xa qua portal của `scripts/demo.sh` ([`docs/demo.md`](docs/demo.md)).
+Năm kịch bản xấu (dữ liệu rác, dữ liệu quá lớn, dữ liệu đến trễ, mô hình lỗi, tải tăng ×50) có nút bấm trên trang `/kich-ban` của portal; cách chạy, chỉ vào đâu và kết quả đã đo: [`docs/demo-scenarios.md`](docs/demo-scenarios.md).
 
 1. **Grafana trực tiếp:** sự kiện/giây theo wiki, consumer lag, latency chấm điểm, tỉ lệ DLQ, PR-AUC/precision@k online so với Lift Wing.
 2. **Xóa pod ingest:** K8s tự dựng lại, đọc tiếp từ `Last-Event-ID`, không mất hay trùng sự kiện.

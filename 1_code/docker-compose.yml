@@ -502,6 +502,10 @@ services:
     environment:
       <<: *app-env
       WIKIPULSE_SERVICE_NAME: flows
+      # Label window of the datasets built here (build-dataset, retrain); label-joiner and the
+      # online metrics keep WIKIPULSE_LABEL_WINDOW_HOURS. Lower it (e.g. 24) when the archive is
+      # too young for 24 h warmup + 48 h labels.
+      WIKIPULSE_LABEL_WINDOW_HOURS: ${WIKIPULSE_RETRAIN_LABEL_WINDOW_HOURS:-${WIKIPULSE_LABEL_WINDOW_HOURS:-48}}
     extra_hosts:
       - "host.docker.internal:host-gateway"   # lets WIKIPULSE_OLLAMA_URL point at a host Ollama
     depends_on:
@@ -788,6 +792,9 @@ services:
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       KIND_NODE: ${KIND_NODE:-wikipulse-control-plane}
       DEMO_DOMAIN: ${DEMO_DOMAIN:-}
+      DEMO_PANEL_PORT: ${DEMO_PANEL_PORT:-18099}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # the demo panel (scripts/demo_panel.py) runs on the host
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
