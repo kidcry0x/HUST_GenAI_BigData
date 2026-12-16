@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from wikipulse.config import Settings
@@ -14,6 +16,7 @@ from wikipulse.services.retrain_trigger import (
     create_app,
     idempotency_key,
     retrain_alerts,
+    run_age_seconds,
 )
 
 DEPLOYMENT_ID = "3fa85f64-5717-4562-b3fc-2c963f66afa6"
@@ -46,9 +49,13 @@ def payload(
 
 
 class PrefectStub:
+    """Prefect API stand-in: like Prefect, a repeated idempotency key returns the same run."""
+
     def __init__(self, fail: bool = False) -> None:
         self.requests: list[httpx.Request] = []
         self.fail = fail
+        self.clock: Clock | None = None
+        self.runs: dict[str, dict[str, Any]] = {}
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
@@ -58,8 +65,14 @@ class PrefectStub:
             assert request.url.path == "/api/deployments/name/retrain/auto"
             return httpx.Response(200, json={"id": DEPLOYMENT_ID, "name": "auto"})
         assert request.url.path == f"/api/deployments/{DEPLOYMENT_ID}/create_flow_run"
-        body = json.loads(request.content)
-        return httpx.Response(201, json={"id": "run-1", "idempotency_key": body["idempotency_key"]})
+        key = json.loads(request.content)["idempotency_key"]
+        if key in self.runs:
+            return httpx.Response(200, json=self.runs[key])
+        run: dict[str, Any] = {"id": f"run-{len(self.runs) + 1}", "idempotency_key": key}
+        if self.clock is not None:
+            run["created"] = datetime.fromtimestamp(self.clock(), UTC).isoformat()
+        self.runs[key] = run
+        return httpx.Response(201, json=run)
 
 
 class Clock:
@@ -71,6 +84,7 @@ class Clock:
 
 
 def make(stub: PrefectStub, clock: Clock) -> RetrainTrigger:
+    stub.clock = clock
     client = PrefectClient(
         "http://prefect:4200/api", httpx.Client(transport=httpx.MockTransport(stub))
     )
@@ -101,7 +115,19 @@ def test_trigger_then_cooldown() -> None:
     clock.now += 3600
     assert trigger.handle(AlertmanagerPayload(**payload()))["result"] == "cooldown"
     clock.now += 6 * 3600
-    assert trigger.handle(AlertmanagerPayload(**payload()))["result"] == "triggered"
+    # Alertmanager repeats the same firing episode: Prefect hands back the run it made
+    again = trigger.handle(AlertmanagerPayload(**payload()))
+    assert again["result"] == "duplicate" and again["flow_run_id"] == "run-1"
+    # a duplicate starts no cooldown: a new episode right after it gets a new run
+    new = trigger.handle(AlertmanagerPayload(**payload(starts="2026-12-14T10:00:00Z")))
+    assert new["result"] == "triggered" and new["flow_run_id"] == "run-2"
+
+
+def test_run_age() -> None:
+    created = {"created": "2026-12-15T17:07:51.950566Z"}
+    assert run_age_seconds(created, 1_797_354_571.95) == pytest.approx(100.0, abs=0.01)
+    assert run_age_seconds({}, 0.0) is None
+    assert run_age_seconds({"created": "not a time"}, 0.0) is None
 
 
 def test_prefect_error_does_not_start_cooldown() -> None:

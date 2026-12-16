@@ -12,7 +12,7 @@ from prometheus_client import Counter, Gauge, Histogram
 from wikipulse.kafka import TOPIC_LABELS, MessageLike, create_consumer
 from wikipulse.logging import get_logger
 from wikipulse.modeling import registry
-from wikipulse.monitoring.online import OnlineMetrics, compute_online_metrics
+from wikipulse.monitoring.online import OfflineReference, OnlineMetrics, compute_online_metrics
 from wikipulse.schemas import Label, utcnow
 from wikipulse.services._runtime import bootstrap, consume_loop
 from wikipulse.storage import postgres
@@ -33,7 +33,14 @@ LABEL_DELAY = Histogram(
 )
 ONLINE_PR_AUC = Gauge("wikipulse_online_pr_auc", "Online PR-AUC (matured window)", ["wiki"])
 ONLINE_RATIO = Gauge(
-    "wikipulse_online_pr_auc_ratio", "Online PR-AUC / champion offline PR-AUC", ["wiki"]
+    "wikipulse_online_pr_auc_ratio",
+    "Online PR-AUC / offline PR-AUC of the versions that scored the window (same wiki)",
+    ["wiki"],
+)
+ONLINE_REFERENCE = Gauge(
+    "wikipulse_online_reference_pr_auc",
+    "Offline PR-AUC the online ratio divides by (row-weighted over scoring versions)",
+    ["wiki"],
 )
 ONLINE_PRECISION = Gauge("wikipulse_online_precision_at_k", "Online precision@k", ["wiki", "k"])
 ONLINE_REVERT_RATE = Gauge("wikipulse_online_revert_rate", "Revert rate (matured window)", ["wiki"])
@@ -51,6 +58,7 @@ def publish(metrics: Sequence[OnlineMetrics]) -> None:
     for m in metrics:
         ONLINE_PR_AUC.labels(m.wiki).set(m.pr_auc)
         ONLINE_RATIO.labels(m.wiki).set(m.pr_auc_ratio)
+        ONLINE_REFERENCE.labels(m.wiki).set(m.reference_pr_auc)
         ONLINE_REVERT_RATE.labels(m.wiki).set(m.revert_rate)
         ONLINE_POSITIVE_RATE.labels(m.wiki).set(m.predicted_positive_rate)
         ONLINE_BENCHMARK.labels(m.wiki).set(m.benchmark_pr_auc)
@@ -80,6 +88,27 @@ class ChampionPrAuc:
         return self._value
 
 
+class VersionPrAuc:
+    """Caches each model version's offline PR-AUC per wiki (versions never change)."""
+
+    def __init__(self, fetch: Callable[[str], dict[str, float]]) -> None:
+        self.fetch = fetch
+        self._cache: dict[str, dict[str, float]] = {}
+
+    def __call__(self, version: str, wiki: str) -> float | None:
+        values = self._cache.get(version)
+        if values is None:
+            try:
+                values = self.fetch(version)
+            except Exception as exc:  # noqa: BLE001 - MLflow may be unavailable; retried next time
+                log.warning(
+                    "version pr_auc fetch failed", extra={"version": version, "error": str(exc)}
+                )
+                return None
+            self._cache[version] = values
+        return values.get(wiki, values.get(""))
+
+
 class LabelJoiner:
     """Persists labels and periodically recomputes online metrics."""
 
@@ -92,9 +121,11 @@ class LabelJoiner:
         window_hours: int = 24,
         interval: float = METRICS_INTERVAL_SECONDS,
         clock: Callable[[], datetime] = utcnow,
+        offline_reference: OfflineReference | None = None,
     ) -> None:
         self.conn = conn
         self.champion_pr_auc = champion_pr_auc
+        self.offline_reference = offline_reference
         self.wikis = list(wikis)
         self.label_window_hours = label_window_hours
         self.window_hours = window_hours
@@ -131,13 +162,22 @@ class LabelJoiner:
         frame = postgres.fetch_matured_window(
             self.conn, self.label_window_hours, self.window_hours, now=self.clock()
         )
-        metrics = compute_online_metrics(frame, self.champion_pr_auc(), wikis=self.wikis)
+        metrics = compute_online_metrics(
+            frame, self.champion_pr_auc(), wikis=self.wikis, offline=self.offline_reference
+        )
         publish(metrics)
+        versions = (
+            frame["model_version"].astype("string").value_counts().to_dict()
+            if len(frame) and "model_version" in frame.columns
+            else {}
+        )
         log.info(
             "online metrics",
             extra={
                 "window": {m.wiki: m.window_size for m in metrics},
                 "pr_auc": {m.wiki: m.pr_auc for m in metrics},
+                "reference": {m.wiki: m.reference_pr_auc for m in metrics},
+                "versions": {str(k): int(v) for k, v in versions.items()},
             },
         )
         return metrics
@@ -162,12 +202,16 @@ def main() -> None:
     registry.configure_mlflow(settings)
     client = registry.get_client(settings.mlflow_tracking_uri)
     champion = ChampionPrAuc(lambda: registry.offline_pr_auc(client, settings.model_name))
+    by_version = VersionPrAuc(
+        lambda version: registry.offline_pr_auc_by_wiki(client, settings.model_name, version)
+    )
     joiner = LabelJoiner(
         conn,
         champion,
         settings.wikis,
         label_window_hours=settings.label_window_hours,
         window_hours=settings.online_window_hours,
+        offline_reference=by_version,
     )
     consumer = create_consumer(settings.kafka_bootstrap, GROUP_ID, [TOPIC_LABELS])
     consume_loop(consumer, joiner.handle_batch, rt.stop, rt.heartbeat, rt.log, on_tick=joiner.tick)

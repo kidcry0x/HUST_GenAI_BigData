@@ -37,7 +37,7 @@ from wikipulse.services.archiver import Archiver
 from wikipulse.services.benchmark_ingestor import BenchmarkIngestor, score_from_event
 from wikipulse.services.edit_ingestor import EditIngestor
 from wikipulse.services.label_ingestor import LabelIngestor, label_from_event
-from wikipulse.services.label_joiner import ChampionPrAuc, LabelJoiner
+from wikipulse.services.label_joiner import ChampionPrAuc, LabelJoiner, VersionPrAuc
 from wikipulse.services.validator import Validator
 from wikipulse.sse import MemoryCursorStore, SSEClient, SSEEvent
 from wikipulse.storage import s3
@@ -328,6 +328,18 @@ def test_label_joiner_upserts_and_computes_metrics() -> None:
     assert metrics["enwiki"].benchmark_window_size == 3
     assert metrics["viwiki"].window_size == 0
     joiner.tick()
+    # with per-version references, the rows of v1 are compared with v1's own score
+    by_version = LabelJoiner(
+        conn,
+        lambda: 0.8,
+        ["enwiki", "viwiki"],
+        interval=0,
+        clock=lambda: NOW,
+        offline_reference=lambda version, wiki: {"1": 0.5}.get(version),
+    )
+    metrics = {m.wiki: m for m in by_version.compute_metrics()}
+    assert metrics["enwiki"].reference_pr_auc == pytest.approx(0.5)
+    assert metrics["enwiki"].pr_auc_ratio == pytest.approx(2.0)
 
 
 def test_champion_cache() -> None:
@@ -344,6 +356,24 @@ def test_champion_cache() -> None:
         raise RuntimeError("mlflow down")
 
     assert ChampionPrAuc(broken)() is None
+
+
+def test_version_pr_auc_cache() -> None:
+    calls: list[str] = []
+
+    def fetch(version: str) -> dict[str, float]:
+        calls.append(version)
+        return {"": 0.33, "enwiki": 0.37}
+
+    cached = VersionPrAuc(fetch)
+    assert cached("3", "enwiki") == 0.37
+    assert cached("3", "viwiki") == 0.33  # wiki without its own value -> overall
+    assert calls == ["3"]
+
+    def broken(version: str) -> dict[str, float]:
+        raise RuntimeError("mlflow down")
+
+    assert VersionPrAuc(broken)("3", "enwiki") is None
 
 
 # --------------------------------------------------------------------------- archiver

@@ -12,7 +12,9 @@ min by (wiki) (wikipulse_online_window_size) >= 200
 
 ## Ý nghĩa
 
-PR-AUC online (trên các dự đoán đã có nhãn trưởng thành: `mw-reverted` trong 48 giờ) của một wiki thấp hơn 90 % PR-AUC offline của champion trong 1 giờ, với cửa sổ đủ lớn (≥ 200 dự đoán). Model đang kém hơn kỳ vọng trên dữ liệu thật.
+PR-AUC online (trên các dự đoán đã có nhãn trưởng thành: `mw-reverted` trong 48 giờ) của một wiki thấp hơn 90 % PR-AUC offline trong 1 giờ, với cửa sổ đủ lớn (≥ 200 dự đoán). Mẫu số là PR-AUC offline của chính các phiên bản đã chấm cửa sổ, trên cùng wiki (metric `pr_auc__wiki_<wiki>` của run huấn luyện), có trọng số theo số dự đoán mỗi phiên bản chấm; gauge `wikipulse_online_reference_pr_auc` cho biết mẫu số. Model đã chấm cửa sổ kém hơn kỳ vọng trên dữ liệu thật.
+
+**Lưu ý: cửa sổ là dữ liệu của 2–3 ngày trước.** Nếu champion đã đổi sau đó, cảnh báo nói về phiên bản cũ. Xem trường `versions` trong log `online metrics` của label-joiner trước khi kết luận (ví dụ ngày 15/12: cửa sổ toàn điểm của v3 trong khi v4 đã phục vụ 27 giờ).
 
 ## Nguyên nhân thường gặp
 
@@ -23,7 +25,7 @@ PR-AUC online (trên các dự đoán đã có nhãn trưởng thành: `mw-rever
 
 ## Hệ thống tự xử lý gì
 
-- Nhãn `action=retrain` → webhook `retrain-trigger` → flow `retrain/auto`, có cooldown 6 giờ; model mới phải qua gate trước khi promote.
+- Nhãn `action=retrain` → webhook `retrain-trigger` → flow `retrain/auto`, có cooldown 6 giờ; model mới phải qua gate trước khi promote. Alertmanager gửi lại cảnh báo đang firing; cùng một đợt firing (cùng `startsAt`) có cùng khóa idempotency, Prefect trả lại flow run cũ và `wikipulse_retrain_triggers_total{result="duplicate"}` tăng thay vì `triggered`.
 - Benchmark với model revert-risk của Wikimedia trên cùng cửa sổ giúp phân biệt "model kém" với "dữ liệu khó hơn".
 
 ## Người vận hành cần làm gì
@@ -36,6 +38,8 @@ PR-AUC online (trên các dự đoán đã có nhãn trưởng thành: `mw-rever
 
 ```bash
 curl -s 'http://localhost:9090/api/v1/query' --data-urlencode 'query=wikipulse_online_pr_auc_ratio'
+curl -s 'http://localhost:9090/api/v1/query' --data-urlencode 'query=wikipulse_online_reference_pr_auc'
+docker compose logs label-joiner | grep '"online metrics"' | tail -1   # versions: ai đã chấm cửa sổ
 curl -s 'http://localhost:9090/api/v1/query' --data-urlencode 'query=wikipulse_online_benchmark_pr_auc'
 docker compose logs --tail=50 label-joiner
 kubectl -n wikipulse logs deploy/retrain-trigger --tail=50
