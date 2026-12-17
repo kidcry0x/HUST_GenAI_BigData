@@ -1,6 +1,6 @@
 {
  "model_name": "wikipulse-revert-risk",
- "champion_at_both_runs": "4",
+ "champion_at_all_runs": "4",
  "retrain_label_window_hours": 24,
  "label_joiner_label_window_hours": 48,
  "runs": [
@@ -240,6 +240,36 @@
       ]
      },
      "note": "Corrected on 16/12: an earlier note said the window held 75,183 v3 and 15,072 v4 rows and called the alert mostly a false alarm; both were wrong. The window held only v3 rows, and v3 was below 0.9 of its own offline PR-AUC too, so the alert was true but late: v3 had been replaced 27 h before it fired, which made the retrain pointless."
+    },
+    "resolved": {
+     "silence": {
+      "matcher": "alertname=WikiPulseOnlinePerformanceDrop",
+      "ends": "2026-12-17T01:30:00Z",
+      "why": "reloading the rules on 16/12 reset the alert to pending; a new episode would get a new idempotency key and start an extra retrain"
+     },
+     "firing_ended_utc": {
+      "all": "2026-12-16T18:20",
+      "enwiki": "2026-12-16T18:20",
+      "viwiki": "2026-12-16T22:50"
+     },
+     "viwiki_pending_flickers_until_utc": "2026-12-17T02:10",
+     "all_ratios_above_0_9_from_utc": "2026-12-17T02:15",
+     "at_2026_12_17T15_00Z": {
+      "ratio": {
+       "all": 1.119,
+       "enwiki": 1.118,
+       "viwiki": 1.612
+      },
+      "window_size": {
+       "all": 91040,
+       "enwiki": 89996,
+       "viwiki": 1044
+      },
+      "reference_pr_auc_all": 0.373,
+      "scored_by": "v4 only"
+     },
+     "retrain_trigger_calls_after_fix": 0,
+     "source": "Prometheus query_range, ALERTS and wikipulse_online_* (label-joiner)"
     }
    }
   },
@@ -406,6 +436,179 @@
      }
     ]
    }
+  },
+  {
+   "trigger": "scheduled_17_12",
+   "flow_runs": {
+    "retrain": {
+     "name": "undetectable-limpet",
+     "state": "COMPLETED",
+     "start": "2026-12-17T01:59:59.798119Z",
+     "end": "2026-12-17T02:01:12.133299Z",
+     "seconds": 72.33518,
+     "tags": [
+      "auto-scheduled",
+      "training",
+      "auto"
+     ],
+     "parameters": {}
+    },
+    "build_dataset": {
+     "name": "handsome-dormouse",
+     "state": "COMPLETED",
+     "start": "2026-12-17T02:00:00.040619Z",
+     "end": "2026-12-17T02:00:58.067253Z",
+     "seconds": 58.026634,
+     "tags": [],
+     "parameters": {
+      "days": 14.0,
+      "wikis": null,
+      "source": "archive",
+      "max_rows_per_wiki": 50000
+     }
+    },
+    "train": {
+     "name": "apricot-trogon",
+     "state": "COMPLETED",
+     "start": "2026-12-17T02:00:58.144505Z",
+     "end": "2026-12-17T02:01:12.113749Z",
+     "seconds": 13.969244,
+     "tags": [],
+     "parameters": {
+      "seed": 42,
+      "min_delta": 0.0,
+      "dataset_id": "e5720dd296df3cc1",
+      "auto_promote": true
+     }
+    }
+   },
+   "dataset": {
+    "dataset_id": "e5720dd296df3cc1",
+    "created_at": "2026-12-17T02:00:57.449068+00:00",
+    "rows": {
+     "train": 110684,
+     "valid": 27671
+    },
+    "positives": {
+     "train": 6368,
+     "valid": 1514
+    },
+    "time_range": {
+     "train": [
+      "2026-12-14T14:04:25+00:00",
+      "2026-12-15T18:52:03+00:00"
+     ],
+     "valid": [
+      "2026-12-15T16:19:26+00:00",
+      "2026-12-16T02:00:00+00:00"
+     ]
+    },
+    "per_wiki": {
+     "enwiki": {
+      "train": {
+       "rows": 109473,
+       "positives": 6270,
+       "time_range": [
+        "2026-12-14T14:04:25+00:00",
+        "2026-12-15T18:52:03+00:00"
+       ]
+      },
+      "valid": {
+       "rows": 27368,
+       "positives": 1506,
+       "time_range": [
+        "2026-12-15T18:52:05+00:00",
+        "2026-12-16T02:00:00+00:00"
+       ]
+      }
+     },
+     "viwiki": {
+      "train": {
+       "rows": 1211,
+       "positives": 98,
+       "time_range": [
+        "2026-12-14T14:06:46+00:00",
+        "2026-12-15T16:18:18+00:00"
+       ]
+      },
+      "valid": {
+       "rows": 303,
+       "positives": 8,
+       "time_range": [
+        "2026-12-15T16:19:26+00:00",
+        "2026-12-16T01:59:17+00:00"
+       ]
+      }
+     }
+    },
+    "warmup_hours": 24.0,
+    "label_definition": "stream: mw-reverted within 24 h",
+    "days": 14.0
+   },
+   "challenger_version": "7",
+   "mlflow_run_id": "b0ec83b957ee41c88e01d7e76eca2019",
+   "metrics": {
+    "pr_auc": 0.347671371425741,
+    "roc_auc": 0.8549640346229599,
+    "precision_at_100": 0.76,
+    "precision_at_1pct": 0.5812274368231047,
+    "recall_at_fpr_1pct": 0.1856010568031704,
+    "brier": 0.042548015741398895,
+    "pr_auc__wiki_enwiki": 0.3464452903156935,
+    "pr_auc__wiki_viwiki": 0.568854281683229,
+    "pr_auc__user_kind_registered": 0.15055002911830345,
+    "pr_auc__user_kind_temporary": 0.4852514081532848,
+    "latency_p95_ms_per_row": 0.7739395514363423,
+    "model_size_kb": 1019.9052734375,
+    "threshold": 0.23165300422450769
+   },
+   "gate": {
+    "passed": false,
+    "reference": "champion",
+    "challenger_pr_auc": 0.347671371425741,
+    "reference_pr_auc": 0.36418751024023366,
+    "reasons": [
+     "pr_auc 0.3477 < champion 0.3642 + 0.0"
+    ],
+    "note": "reference_pr_auc is champion v4 re-scored on this run's validation set"
+   },
+   "behavioral": {
+    "all_passed": true,
+    "tests": [
+     {
+      "name": "mft_unregistered_page_blanking",
+      "passed": true,
+      "pass_rate": 1.0,
+      "required": 0.9
+     },
+     {
+      "name": "dir_more_removed_bytes_not_lower",
+      "passed": true,
+      "pass_rate": 0.98,
+      "required": 0.8
+     },
+     {
+      "name": "dir_unregistered_ge_registered",
+      "passed": true,
+      "pass_rate": 1.0,
+      "required": 0.8
+     },
+     {
+      "name": "range_and_determinism",
+      "passed": true,
+      "pass_rate": 1.0,
+      "required": 1.0
+     }
+    ]
+   }
+  }
+ ],
+ "cancelled_runs": [
+  {
+   "name": "psychedelic-malamute",
+   "expected_start": "2026-12-18T02:00:00Z",
+   "state": "CANCELLED",
+   "why": "cancelled on 16/12 so the champion stays fixed on presentation day (18/12)"
   }
  ]
 }
